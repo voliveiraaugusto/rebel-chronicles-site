@@ -492,17 +492,49 @@ details .c p{margin:0 0 8px}
 .estado.erro{color:#ff8a7a}
 .passos2{margin:14px 0 0;padding-left:20px;color:var(--mut)}
 .passos2 li{margin-bottom:6px}
+.cp{display:grid;gap:6px;margin-bottom:16px}
+.cp>span{font-weight:600;font-size:15px}
+.cp small{color:var(--dim);font-size:13px}
+.cp input,.cp select,.cp textarea{width:100%;font:16px Inter,sans-serif;color:#fff;background:var(--card);border:1px solid var(--line);padding:11px 12px;border-radius:2px}
+.cp textarea{resize:vertical;line-height:1.5}
+.cp input:focus,.cp select:focus,.cp textarea:focus{outline:2px solid var(--ac);outline-offset:1px}
+.duas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+.comp{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px}
+.comp label{display:flex;gap:8px;align-items:center;font-size:14px;background:var(--card);padding:9px 10px}
+.comp input:disabled+*{opacity:.5}
+.cb{display:flex;gap:10px;align-items:center;margin:6px 0 10px}
+.cb input,.comp input{width:18px;height:18px;accent-color:var(--ac)}
+fieldset{border:0;margin:0;padding:0}
+.etapas{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 20px}
+.etapas button{all:unset;cursor:pointer;padding:9px 12px;font-size:14px;font-weight:600;color:var(--mut);background:var(--card);clip-path:var(--clip)}
+.etapas button[aria-current]{color:#fff;background:#173a39}
+.navf{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+.rasc{font-size:13px;color:var(--dim)}
+.nota{font-size:15px}
+.abasP{display:flex;gap:6px;margin:18px 0 4px}
+.abasP button{all:unset;cursor:pointer;padding:10px 14px;font-weight:600;font-size:14px;background:var(--card);clip-path:var(--clip);color:var(--mut)}
+.abasP button[aria-selected=true]{background:#173a39;color:#fff}
+.fichaS{margin-top:10px;background:var(--card)}
+.fichaS summary{align-items:center}
+.fichaS summary img{border-radius:50%;flex:none}
+.fichaS summary span{flex:1}
+.fichaS summary small{color:var(--dim)}
+.fichaS h4{margin:14px 0 4px;font-family:Cinzel,serif;color:#fff}
+.pre{white-space:pre-wrap;margin:0}
+@media(max-width:560px){.duas{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:900px){.pn{grid-template-columns:minmax(0,1fr)}}
+.pn.logado{grid-template-columns:minmax(0,1fr);max-width:980px}
+.pn.logado>.bloco:first-child{display:none}
 @media(max-width:480px){.dados{grid-template-columns:minmax(0,1fr)}}
 </style>
-  <header class="cab" style="--img:url(f-cidade.jpg)"><div class="box"><h1>Painel do <span class="grad">sobrevivente</span></h1><p>Entre com o Discord para ver sua situação na allowlist. Só quem está no Discord do Rebel Chronicles consegue vincular a conta.</p></div></header>
+  <header class="cab" style="--img:url(f-cidade.jpg)"><div class="box"><h1>Painel do <span class="grad">sobrevivente</span></h1><p>Entre com o Discord, faça sua allowlist e acompanhe o resultado. Só quem está no Discord do Rebel Chronicles consegue vincular a conta.</p></div></header>
   <section class="sec" style="padding-top:24px"><div class="box pn">
     <div class="bloco">
       <h2>Como funciona</h2>
       <ol class="passos2">
-        <li>Você entra com a sua conta do Discord. O site só pede para ver seu nome e se você está no servidor do Rebel.</li>
+        <li>Você entra com a sua conta do Discord. O site só pede para ver seu nome e confere se você está no servidor do Rebel.</li>
         <li>Se você não estiver no nosso Discord, a conta não é vinculada. Entre pelo convite e tente de novo.</li>
-        <li>Com a conta vinculada, o painel mostra seus cargos e se a sua allowlist já foi aprovada.</li>
+        <li>Com a conta vinculada, você preenche a ficha de allowlist aqui mesmo. A staff avalia e o resultado chega no painel e no Discord.</li><li>Aprovado, o bot coloca o cargo Sobrevivente no seu Discord, e com ele você entra no servidor.</li>
       </ol>
       <p style="font-size:14px;margin-top:16px">O site nunca vê a sua senha. O acesso fica só neste navegador e expira sozinho; "Desvincular" apaga na hora.</p>
       <a class="ch" href="https://discord.gg/8ru8XNbaAx" style="margin-top:8px"><span>Entrar no Discord do Rebel</span></a>
@@ -541,7 +573,6 @@ const $=id=>document.getElementById(id);
 const PAGS=['inicio','lore','sistemas','allowlist','regras','atualizacoes','painel'];
 function rota(){
   let h=(location.hash||'#inicio').slice(1);
-  if(/access_token=|error=/.test(h))h='painel';
   let alvo=null;
   if(!PAGS.includes(h)){alvo=document.getElementById(h);h='inicio'}
   PAGS.forEach(p=>{$('pg-'+p).hidden=p!==h});
@@ -756,95 +787,193 @@ const obsVid=new IntersectionObserver(es=>es.forEach(en=>{const v=en.target;if(e
 todos.forEach(v=>obsVid.observe(v));
 }
 
-/* painel do usuário: login com Discord (OAuth2 implícito) e vínculo só para membros do servidor */
+/* painel do usuário: login com Discord (OAuth2 com code, pelo Worker), allowlist pelo site e revisão da staff */
 const DISCORD={
-  clientId:'1576230599574683780',                                   // ID do aplicativo no Discord Developer Portal (público)
-  guildId:'1576230045700071546',                 // servidor Rebel Chronicles
+  clientId:'1576230599574683780',
+  guildId:'1576230045700071546',
   convite:'https://discord.gg/8ru8XNbaAx',
-  site:'https://voliveiraaugusto.github.io/rebel-chronicles-site/',   // endereço oficial (cadastrado em OAuth2 > Redirects)
-  // ID do cargo -> nome. Cargos que liberam a allowlist no jogo ficam com libera:true.
-  cargos:{},
+  site:'https://voliveiraaugusto.github.io/rebel-chronicles-site/',
+  worker:'',                                      // endereço do Worker da allowlist (Publicar-Worker.cmd)
+  cargoAprovado:'Sobrevivente',
 };
-const CHAVE='rc_conta';
+const CHAVE='rc_conta',RASCUNHO='rc_ficha_rascunho';
 const lerConta=()=>{try{const c=JSON.parse(localStorage.getItem(CHAVE)||'null');if(c&&c.expira>Date.now())return c;localStorage.removeItem(CHAVE)}catch(e){}return null};
 const salvarConta=c=>{try{localStorage.setItem(CHAVE,JSON.stringify(c))}catch(e){}};
+const esquecer=()=>{try{localStorage.removeItem(CHAVE)}catch(e){}};
 const esc=t=>String(t??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const dcIcone='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.6 5.3A16.6 16.6 0 0 0 15.5 4l-.5 1a15 15 0 0 0-6 0L8.5 4a16.6 16.6 0 0 0-4.1 1.3C1.8 9.2 1.1 13 1.5 16.8A16.7 16.7 0 0 0 6.6 19.4l1.1-1.7a10.8 10.8 0 0 1-1.7-.8l.4-.3a11.9 11.9 0 0 0 11.2 0l.4.3a10.8 10.8 0 0 1-1.7.8l1.1 1.7a16.7 16.7 0 0 0 5.1-2.6c.5-4.4-.8-8.2-2.9-11.5z"/></svg>';
-const urlVolta=()=>location.origin+location.pathname;
-const podeLogar=()=>DISCORD.clientId&&/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent|anthropic/.test(location.hostname);
+const noSiteOficial=()=>location.origin+location.pathname===DISCORD.site;
+const data=ms=>ms?new Date(ms).toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'}):'—';
+const avatar=u=>u.avatar?`https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.png?size=128`:`https://cdn.discordapp.com/embed/avatars/${(BigInt(u.id)>>22n)%6n}.png`;
+let sessao=null,abaPainel='minha';
+
 function entrar(){
-  if(!podeLogar())return;
+  if(!noSiteOficial()){location.href=DISCORD.site+'#painel';return}
   const st=Math.random().toString(36).slice(2)+Date.now().toString(36);
   try{sessionStorage.setItem('rc_estado',st)}catch(e){}
-  const q=new URLSearchParams({client_id:DISCORD.clientId,response_type:'token',redirect_uri:urlVolta(),scope:'identify guilds.members.read',state:st,prompt:'consent'});
+  const q=new URLSearchParams({client_id:DISCORD.clientId,response_type:'code',redirect_uri:DISCORD.site,scope:'identify',state:st,prompt:'none'});
   location.href='https://discord.com/oauth2/authorize?'+q;
 }
-async function api(caminho,token){
-  const r=await fetch('https://discord.com/api/v10'+caminho,{headers:{Authorization:'Bearer '+token}});
-  if(r.status===429){await new Promise(ok=>setTimeout(ok,1500));return api(caminho,token)}
-  return r;
+async function chamar(caminho,{metodo='GET',corpo,token}={}){
+  const r=await fetch(DISCORD.worker.replace(/\/$/,'')+caminho,{method:metodo,headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:corpo?JSON.stringify(corpo):undefined});
+  const d=await r.json().catch(()=>({erro:'Resposta inválida do servidor da allowlist.'}));
+  if(!r.ok){const e=new Error(d.erro||'Erro '+r.status);e.status=r.status;e.dados=d;throw e}
+  return d;
 }
-async function vincular(token,validade){
-  desenharConta({carregando:true});
-  try{
-    const ru=await api('/users/@me',token);
-    if(!ru.ok)throw new Error('Não deu para ler sua conta do Discord. Tente de novo.');
-    const user=await ru.json();
-    const rm=await api(`/users/@me/guilds/${DISCORD.guildId}/member`,token);
-    if(rm.status===404||rm.status===403){desenharConta({fora:true,user});return}
-    if(!rm.ok)throw new Error('O Discord não respondeu agora. Tente de novo em alguns minutos.');
-    const member=await rm.json();
-    const conta={token,expira:Date.now()+Math.min(validade||604800,604800)*1000,user,member,em:Date.now()};
-    salvarConta(conta);desenharConta(conta);botaoTopo();
-  }catch(e){desenharConta({erro:e.message||'Falha no login.'})}
+function aplicar(d,token,expiresIn){
+  const antiga=lerConta();
+  sessao={token:token||antiga?.token,expira:expiresIn?Date.now()+expiresIn*1000:(antiga?.expira||Date.now()+3600e3),user:d.user,member:d.member,cargos:d.cargos||[],staff:!!d.staff,aprovado:!!d.aprovado,ficha:d.ficha};
+  salvarConta(sessao);botaoTopo();desenharConta();
 }
-function lerRetorno(){
-  const h=location.hash.slice(1);
-  if(!/access_token=|error=/.test(h))return false;
-  const p=new URLSearchParams(h);
+async function lerRetorno(){
+  const q=new URLSearchParams(location.search);
+  if(!q.has('code')&&!q.has('error'))return false;
   let st=null;try{st=sessionStorage.getItem('rc_estado');sessionStorage.removeItem('rc_estado')}catch(e){}
-  history.replaceState(null,'',location.pathname+location.search+'#painel');
-  if(p.get('error')){desenharConta({erro:p.get('error')==='access_denied'?'Você cancelou o login no Discord.':'O Discord recusou o login.'});return true}
-  if(!st||p.get('state')!==st){desenharConta({erro:'O login expirou ou veio de outra aba. Clique em entrar de novo.'});return true}
-  vincular(p.get('access_token'),+p.get('expires_in'));
+  history.replaceState(null,'',location.pathname+'#painel');rota();
+  if(q.get('error')){
+    if(q.get('error')==='consent_required'||q.get('error')==='interaction_required'){consentir(st);return true}
+    desenharConta({erro:q.get('error')==='access_denied'?'Você cancelou o login no Discord.':'O Discord recusou o login.'});return true}
+  if(!st||q.get('state')!==st){desenharConta({erro:'O login expirou ou veio de outra aba. Clique em entrar de novo.'});return true}
+  desenharConta({carregando:true});
+  try{const d=await chamar('/auth',{metodo:'POST',corpo:{code:q.get('code')}});aplicar(d,d.token,d.expires_in)}
+  catch(e){if(e.dados&&e.dados.fora)desenharConta({fora:true,user:e.dados.user});else desenharConta({erro:e.message})}
   return true;
 }
-function avatar(u){return u.avatar?`https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.png?size=128`:`https://cdn.discordapp.com/embed/avatars/${(BigInt(u.id)>>22n)%6n}.png`}
+function consentir(){ // primeira vez: o Discord precisa mostrar a tela de autorização
+  const st=Math.random().toString(36).slice(2);try{sessionStorage.setItem('rc_estado',st)}catch(e){}
+  location.href='https://discord.com/oauth2/authorize?'+new URLSearchParams({client_id:DISCORD.clientId,response_type:'code',redirect_uri:DISCORD.site,scope:'identify',state:st,prompt:'consent'});
+}
+async function atualizar(){
+  const c=lerConta();if(!c||!DISCORD.worker)return;
+  try{const d=await chamar('/me',{token:c.token});aplicar(d)}
+  catch(e){if(e.status===401){esquecer();sessao=null;botaoTopo();desenharConta({erro:'Sua sessão expirou. Entre de novo.'})}else if(e.dados&&e.dados.fora){esquecer();sessao=null;botaoTopo();desenharConta({fora:true,user:e.dados.user})}}
+}
+
+/* ficha de allowlist */
+const COMPETENCIAS=['Mecânica e bombas','Medicina de campo','Ervas e remédios','Leitura e escrita','Química e laboratório','Condução de comboio','Caça e rastreio','Conserva e cozinha','Pesca','Negociação','Armas e defesa','Construção','Rádio e eletrônica','Liderança comunitária','Furtividade'];
+const opc=(nome,lista,req=true)=>`<select id="f_${nome}" name="${nome}" ${req?'required':''}><option value="">Escolha…</option>${lista.map(v=>`<option>${esc(v)}</option>`).join('')}</select>`;
+const campo=(nome,rot,html,dica='')=>`<label class="cp" for="f_${nome}"><span>${rot}</span>${html}${dica?`<small>${dica}</small>`:''}</label>`;
+const txt=(nome,max,linhas=3,ph='')=>`<textarea id="f_${nome}" name="${nome}" maxlength="${max}" rows="${linhas}" placeholder="${esc(ph)}"></textarea>`;
+const inp=(nome,tipo='text',extra='')=>`<input id="f_${nome}" name="${nome}" type="${tipo}" ${extra}>`;
+function formFicha(){
+  return `<form id="formFicha" novalidate>
+  <div class="etapas" id="etapas"><button type="button" data-e="0" aria-current="step">1. Fora do jogo</button><button type="button" data-e="1">2. Personagem</button><button type="button" data-e="2">3. História</button><button type="button" data-e="3">4. Cenas</button></div>
+  <fieldset data-e="0">
+    ${campo('idadeJogador','Sua idade (jogador)',inp('idadeJogador','number','min="18" max="99" inputmode="numeric" required'),'É preciso ter 18 anos ou mais.')}
+    ${campo('tempoRp','Há quanto tempo joga RP',opc('tempoRp',['Nunca joguei','Menos de 6 meses','6 meses a 2 anos','Mais de 2 anos']))}
+    ${campo('disponibilidade','Quando costuma jogar',inp('disponibilidade','text','maxlength="200" placeholder="Ex.: noites de semana e sábado à tarde"'))}
+    <label class="cb"><input type="checkbox" id="f_leuRegras" name="leuRegras"> Li as regras de heavy RP e a lore do servidor.</label>
+  </fieldset>
+  <fieldset data-e="1" hidden>
+    <div class="duas">${campo('nome','Nome completo do personagem',inp('nome','text','maxlength="60" required'))}${campo('apelido','Apelido (opcional)',inp('apelido','text','maxlength="40"'))}</div>
+    <div class="duas">${campo('idade','Idade do personagem',inp('idade','number','min="18" max="90" required'),'Personagens são adultos.')}${campo('cidade','Cidade onde vive',opc('cidade',['Paleto Bay','Grapeseed','Sandy Shores']))}</div>
+    <div class="duas">${campo('afiliacao','Para que lado pende',opc('afiliacao',['Diretório','Resistência','Independente','Ainda não sabe']))}${campo('genesis','Relação com a Genesis',opc('genesis',['Colabora','Teme','Odeia','Indiferente','Desconfia, mas depende dela']))}</div>
+    ${campo('oficio','Ofício: o que sabe fazer e como se sustenta',inp('oficio','text','maxlength="80" required'))}
+    <div class="cp"><span>Três competências</span><div class="comp" id="comp">${COMPETENCIAS.map((c,i)=>`<label><input type="checkbox" name="competencias" value="${esc(c)}" id="f_comp${i}"> ${esc(c)}</label>`).join('')}</div><small id="compN">Escolha exatamente 3.</small></div>
+    ${campo('aparencia','Aparência',txt('aparencia',600,3,'De 3 a 5 linhas: rosto, roupa, marcas, jeito de andar.'))}
+  </fieldset>
+  <fieldset data-e="2" hidden>
+    ${campo('historia','História',txt('historia',3500,12,'De onde veio, o que perdeu, o que conquistou, como sobreviveu à Névoa e à Genesis.'),'<span id="contaPal">0</span> palavras (mínimo 150, ideal até 500).')}
+    ${campo('motivacao','O que move o personagem hoje',txt('motivacao',400,2))}
+    <div class="duas">${campo('medo','Medo',inp('medo','text','maxlength="200"'))}${campo('defeito','Defeito marcante',inp('defeito','text','maxlength="200"'))}</div>
+    ${campo('vinculos','Vínculos: duas pessoas, lugares ou dívidas que importam',txt('vinculos',400,2))}
+    ${campo('segredo','Segredo (só a staff vê)',txt('segredo',500,2))}
+    ${campo('limites','Seus limites: temas que você não quer em cena',inp('limites','text','maxlength="300"'))}
+    ${campo('aceitaCk','Aceita morte do personagem em cena justificada?',`<select id="f_aceitaCk" name="aceitaCk"><option value="não">Não</option><option value="sim">Sim</option></select>`,'Veja a regra de morte do personagem.')}
+  </fieldset>
+  <fieldset data-e="3" hidden>
+    <p class="nota">Responda em personagem, depois explique em uma linha o porquê fora dele.</p>
+    ${campo('cena1','1. Três homens armados param seu carro na estrada e pedem a carga.',txt('cena1',900,4))}
+    ${campo('cena2','2. Você encontra um cantil cheio num corpo. O dono era do Diretório.',txt('cena2',900,4))}
+    ${campo('cena3','3. Na borda da Névoa, um vulto deformado atravessa a estrada e some. Ninguém mais viu.',txt('cena3',900,4))}
+  </fieldset>
+  <div class="navf"><button class="ch" type="button" id="fVoltar"><span>Voltar</span></button><span class="rasc" id="rasc">Rascunho salvo neste navegador.</span><button class="ch pri" type="button" id="fAvancar"><span>Continuar</span></button></div>
+  <div class="estado" id="fEstado" aria-live="polite"></div>
+  </form>`;
+}
+function lerForm(){
+  const f=$('formFicha'),o={};
+  for(const el of f.elements){if(!el.name)continue;if(el.type==='checkbox'){if(el.name==='competencias'){(o.competencias??=[]);if(el.checked)o.competencias.push(el.value)}else o[el.name]=el.checked}else o[el.name]=el.value}
+  return o;
+}
+function montarForm(){
+  const f=$('formFicha');let etapa=0;
+  try{const r=JSON.parse(localStorage.getItem(RASCUNHO)||'null');if(r)for(const el of f.elements){if(!el.name||r[el.name]==null)continue;if(el.type==='checkbox')el.checked=el.name==='competencias'?r.competencias?.includes(el.value):!!r[el.name];else el.value=r[el.name]}}catch(e){}
+  const conta=()=>{$('contaPal').textContent=(f.historia.value.trim().split(/\s+/).filter(Boolean).length);const n=[...f.querySelectorAll('[name=competencias]:checked')].length;$('compN').textContent=n===3?'3 escolhidas.':`Escolha exatamente 3 (marcadas: ${n}).`;f.querySelectorAll('[name=competencias]').forEach(c=>{c.disabled=!c.checked&&n>=3})};
+  const ir=n=>{etapa=n;f.querySelectorAll('fieldset').forEach(fs=>fs.hidden=+fs.dataset.e!==n);$('etapas').querySelectorAll('button').forEach(b=>b.toggleAttribute('aria-current',+b.dataset.e===n));$('fVoltar').style.visibility=n?'visible':'hidden';$('fAvancar').querySelector('span').textContent=n===3?'Enviar ficha':'Continuar';$('fEstado').textContent='';f.scrollIntoView({block:'start'})};
+  f.addEventListener('input',()=>{conta();try{localStorage.setItem(RASCUNHO,JSON.stringify(lerForm()))}catch(e){}});
+  $('etapas').addEventListener('click',e=>{const b=e.target.closest('button');if(b)ir(+b.dataset.e)});
+  $('fVoltar').onclick=()=>ir(Math.max(0,etapa-1));
+  $('fAvancar').onclick=async()=>{
+    if(etapa<3)return ir(etapa+1);
+    const est=$('fEstado');est.className='estado';est.textContent='Enviando…';$('fAvancar').disabled=true;
+    try{const d=await chamar('/ficha',{metodo:'POST',corpo:lerForm(),token:sessao.token});try{localStorage.removeItem(RASCUNHO)}catch(e){}sessao.ficha=d.ficha;salvarConta(sessao);desenharConta()}
+    catch(e){est.className='estado erro';est.textContent=e.message;$('fAvancar').disabled=false}
+  };
+  conta();ir(0);
+}
+
+/* staff */
+async function desenharStaff(el){
+  el.innerHTML='<p>Carregando fichas…</p>';
+  try{
+    const {fichas}=await chamar('/fichas',{token:sessao.token});
+    if(!fichas.length){el.innerHTML='<p>Nenhuma ficha esperando avaliação.</p>';return}
+    el.innerHTML=fichas.map((f,i)=>{const d=f.dados;return `<details class="fichaS"><summary><img src="${avatar(f.user)}" alt="" width="32" height="32"><span><b>${esc(d.nome)}</b> · ${esc(f.user.global_name||f.user.username)} · ${esc(d.cidade)}</span><small>${data(f.criadoEm)}</small></summary>
+      <div class="c"><div class="dados">${[['Jogador',`${d.idadeJogador} anos · ${d.tempoRp}`],['Personagem',`${d.idade} anos · ${d.afiliacao}`],['Genesis',d.genesis],['Ofício',d.oficio],['Competências',d.competencias.join(', ')],['Aceita CK',d.aceitaCk]].map(([k,v])=>`<div><small>${k}</small><b>${esc(v)}</b></div>`).join('')}</div>
+      ${[['Aparência',d.aparencia],['História',d.historia],['Motivação',d.motivacao],['Medo / defeito',d.medo+' / '+d.defeito],['Vínculos',d.vinculos],['Segredo',d.segredo],['Limites',d.limites],['Cena 1',d.cena1],['Cena 2',d.cena2],['Cena 3',d.cena3]].map(([k,v])=>`<h4>${k}</h4><p class="pre">${esc(v||'—')}</p>`).join('')}
+      <label class="cp" for="mot${i}"><span>Recado ou motivo (obrigatório para reprovar)</span><textarea id="mot${i}" rows="3" maxlength="800"></textarea></label>
+      <div class="acoes2"><button class="ch pri" type="button" data-dec="1" data-id="${esc(f.user.id)}" data-i="${i}"><span>Aprovar e dar o cargo</span></button><button class="ch ver" type="button" data-dec="0" data-id="${esc(f.user.id)}" data-i="${i}"><span>Reprovar</span></button></div><div class="estado" id="est${i}"></div></div></details>`}).join('');
+    el.onclick=async e=>{const b=e.target.closest('button[data-dec]');if(!b)return;const i=b.dataset.i,est=$('est'+i);est.className='estado';est.textContent='Salvando…';
+      try{await chamar(`/fichas/${b.dataset.id}/decisao`,{metodo:'POST',corpo:{aprovar:b.dataset.dec==='1',motivo:$('mot'+i).value},token:sessao.token});est.textContent='Feito. O resultado foi publicado no Discord.';b.closest('details').style.opacity=.5;b.parentElement.remove()}
+      catch(err){est.className='estado erro';est.textContent=err.message}};
+  }catch(e){el.innerHTML=`<p class="estado erro">${esc(e.message)}</p>`}
+}
+
 function desenharConta(c){
   const el=$('painelConta');
+  document.querySelector('.pn').classList.remove('logado');
   if(c&&c.carregando){el.innerHTML='<h2>Verificando…</h2><p>Conferindo se você está no Discord do Rebel Chronicles.</p>';return}
-  if(c&&c.fora){el.innerHTML=`<h2>Conta não vinculada</h2><div class="selo2" style="--c:var(--ember)"><div><b>Você não está no Discord do Rebel</b><p>${esc(c.user.global_name||c.user.username)}, só membros do nosso servidor podem vincular a conta. Entre pelo convite e depois clique em entrar de novo.</p></div></div><div class="acoes2"><a class="ch ver" href="${DISCORD.convite}"><span>Entrar no Discord</span></a><button class="ch" type="button" id="btnEntrar"><span>Tentar de novo</span></button></div>`;$('btnEntrar').onclick=entrar;return}
-  const conta=c&&c.user&&c.member?c:lerConta();
-  if(!conta){
-    if(DISCORD.clientId&&!podeLogar()){
-      el.innerHTML=`<h2>Vincule sua conta</h2><p>Use o Discord para entrar. Você precisa estar no servidor do Rebel Chronicles.</p><div class="acoes2"><a class="ch dc" href="${DISCORD.site}#painel"><span>${dcIcone}Entrar com Discord</span></a></div><div class="estado">O login abre no site oficial do Rebel Chronicles.</div>`;return;
-    }
-    const aviso=!DISCORD.clientId?'O login com Discord está sendo configurado pela direção. Volte em breve.':'';
-    el.innerHTML=`<h2>Vincule sua conta</h2><p>Use o Discord para entrar. Você precisa estar no servidor do Rebel Chronicles.</p><div class="acoes2"><button class="ch dc" type="button" id="btnEntrar" ${DISCORD.clientId?'':'disabled'}><span>${dcIcone}Entrar com Discord</span></button></div><div class="estado ${c&&c.erro?'erro':''}">${esc(c&&c.erro||aviso)}</div>`;
+  if(c&&c.fora){el.innerHTML=`<h2>Conta não vinculada</h2><div class="selo2" style="--c:var(--ember)"><div><b>Você não está no Discord do Rebel</b><p>${esc(c.user?.global_name||c.user?.username||'Ei')}, só membros do nosso servidor podem vincular a conta e fazer a allowlist. Entre pelo convite e depois clique em entrar de novo.</p></div></div><div class="acoes2"><a class="ch ver" href="${DISCORD.convite}"><span>Entrar no Discord</span></a><button class="ch" type="button" id="btnEntrar"><span>Tentar de novo</span></button></div>`;$('btnEntrar').onclick=entrar;return}
+  const s=sessao||lerConta();
+  if(!s||!s.user){
+    let aviso=c&&c.erro||'';
+    if(!aviso&&!DISCORD.worker)aviso='O login e a allowlist pelo site estão sendo ligados pela direção. Enquanto isso, a allowlist segue pelo Discord.';
+    el.innerHTML=`<h2>Vincule sua conta</h2><p>Entre com o Discord para fazer sua allowlist e acompanhar o resultado. Você precisa estar no servidor do Rebel Chronicles.</p><div class="acoes2"><button class="ch dc" type="button" id="btnEntrar" ${DISCORD.worker||!noSiteOficial()?'':'disabled'}><span>${dcIcone}Entrar com Discord</span></button></div><div class="estado ${c&&c.erro?'erro':''}">${esc(aviso||(noSiteOficial()?'':'O login abre no site oficial do Rebel Chronicles.'))}</div>`;
     $('btnEntrar').onclick=entrar;return;
   }
-  const u=conta.user,m=conta.member,cg=DISCORD.cargos;
-  const nomes=(m.roles||[]).map(id=>cg[id]).filter(Boolean);
-  const temMapa=Object.keys(cg).length>0;
-  const liberado=(m.roles||[]).some(id=>cg[id]&&cg[id].libera);
-  const desde=m.joined_at?new Date(m.joined_at).toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'}):'—';
-  const selo=!temMapa?`<div class="selo2" style="--c:var(--ac)"><div><b>Conta vinculada</b><p>Você está no Discord do Rebel. A situação da allowlist é conferida pelos seus cargos quando você entra no servidor.</p></div></div>`
-    :liberado?`<div class="selo2" style="--c:var(--ac)"><div><b>Allowlist aprovada</b><p>Seu cargo já libera a entrada no servidor. Nos vemos na triagem do Entreposto.</p></div></div>`
-    :`<div class="selo2" style="--c:#d4b866"><div><b>Allowlist pendente</b><p>Você está no Discord, mas ainda não tem o cargo que libera o servidor. Mande sua ficha no canal de allowlist.</p></div></div>`;
-  el.innerHTML=`<div class="perfil"><img src="${avatar(u)}" alt="" width="88" height="88"><div><b>${esc(m.nick||u.global_name||u.username)}</b><span>@${esc(u.username)}</span></div></div>
-   <div class="dados"><div><small>No Discord do Rebel desde</small><b>${esc(desde)}</b></div><div><small>ID do Discord</small><b>${esc(u.id)}</b></div><div><small>Cargos no servidor</small><b>${(m.roles||[]).length}</b></div><div><small>Vinculada até</small><b>${new Date(conta.expira).toLocaleDateString('pt-BR')}</b></div></div>
-   ${selo}${nomes.length?`<div class="cargos">${nomes.map(n=>`<span>${esc(n.nome)}</span>`).join('')}</div>`:''}
-   <div class="acoes2">${liberado?'':'<a class="ch pri" href="#allowlist"><span>Fazer allowlist</span></a>'}<button class="ch" type="button" id="btnCopiar"><span>Copiar meu ID</span></button><button class="ch ver" type="button" id="btnSair"><span>Desvincular</span></button></div><div class="estado" id="estadoConta"></div>`;
-  $('btnSair').onclick=()=>{try{localStorage.removeItem(CHAVE)}catch(e){}desenharConta(null);botaoTopo()};
-  $('btnCopiar').onclick=async()=>{try{await navigator.clipboard.writeText(u.id);$('estadoConta').textContent='ID copiado. Mande para a staff se pedirem.'}catch(e){$('estadoConta').textContent='Copie à mão: '+u.id}};
+  document.querySelector('.pn').classList.add('logado');
+  sessao=s;const u=s.user,m=s.member||{},f=s.ficha||{estado:'sem_ficha'};
+  const selo={
+    aprovado:`<div class="selo2" style="--c:#2ecc71"><div><b>Allowlist aprovada</b><p>O cargo ${esc(DISCORD.cargoAprovado)} já está no seu Discord. Conecte no servidor: você acorda na triagem do Entreposto.</p></div></div>`,
+    pendente:`<div class="selo2" style="--c:#d4b866"><div><b>Ficha em análise</b><p>Enviada em ${data(f.em)}. A staff lê em até 72 horas, e o resultado aparece aqui e no Discord, com marcação para você.</p></div></div>`,
+    reprovado:`<div class="selo2" style="--c:var(--ember)"><div><b>Ficha reprovada</b><p>${esc(f.motivo||'Sem motivo informado.')}</p><p>${f.pode?'Você já pode mandar uma nova ficha.':'Nova tentativa a partir de '+data(f.podeEm)+'.'}</p></div></div>`,
+    sem_ficha:`<div class="selo2" style="--c:var(--ac)"><div><b>Conta vinculada</b><p>Falta a sua ficha de allowlist. Preencha abaixo: leva uns 20 minutos e o rascunho fica salvo.</p></div></div>`,
+  }[f.estado]||'';
+  const podeFicha=f.estado==='sem_ficha'||(f.estado==='reprovado'&&f.pode);
+  el.innerHTML=`<div class="perfil"><img src="${avatar(u)}" alt="" width="88" height="88"><div><b>${esc(m.nick||u.global_name||u.username)}</b><span>@${esc(u.username)}${s.staff?' · staff':''}</span></div></div>
+   ${s.staff?`<div class="abasP" role="tablist"><button type="button" role="tab" data-a="minha" aria-selected="${abaPainel==='minha'}">Minha conta</button><button type="button" role="tab" data-a="staff" aria-selected="${abaPainel==='staff'}">Fichas pendentes</button></div>`:''}
+   <div id="painelMinha" ${abaPainel==='staff'&&s.staff?'hidden':''}>
+    <div class="dados"><div><small>No Discord do Rebel desde</small><b>${data(m.joined_at&&Date.parse(m.joined_at))}</b></div><div><small>ID do Discord</small><b>${esc(u.id)}</b></div></div>
+    ${selo}${s.cargos&&s.cargos.length?`<div class="cargos">${s.cargos.map(n=>`<span>${esc(n)}</span>`).join('')}</div>`:''}
+    ${podeFicha?`<h3 style="margin:26px 0 6px">Ficha de allowlist</h3>${formFicha()}`:''}
+    <div class="acoes2"><button class="ch" type="button" id="btnCopiar"><span>Copiar meu ID</span></button><button class="ch ver" type="button" id="btnSair"><span>Desvincular</span></button></div><div class="estado" id="estadoConta"></div>
+   </div>
+   <div id="painelStaff" ${abaPainel==='staff'&&s.staff?'':'hidden'}></div>`;
+  if(podeFicha)montarForm();
+  $('btnSair').onclick=()=>{esquecer();sessao=null;desenharConta();botaoTopo()};
+  $('btnCopiar').onclick=async()=>{try{await navigator.clipboard.writeText(u.id);$('estadoConta').textContent='ID copiado.'}catch(e){$('estadoConta').textContent='Copie à mão: '+u.id}};
+  el.querySelector('.abasP')?.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;abaPainel=b.dataset.a;desenharConta();if(abaPainel==='staff')desenharStaff($('painelStaff'))});
+  if(abaPainel==='staff'&&s.staff)desenharStaff($('painelStaff'));
 }
 function botaoTopo(){
-  const c=lerConta(),b=$('btnConta');
-  if(c){b.innerHTML=`<img src="${avatar(c.user)}" alt="" width="30" height="30" style="border-radius:50%">`;b.setAttribute('aria-label','Seu painel: '+(c.user.global_name||c.user.username))}
+  const c=sessao||lerConta(),b=$('btnConta');
+  if(c&&c.user){b.innerHTML=`<img src="${avatar(c.user)}" alt="" width="30" height="30" style="border-radius:50%">`;b.setAttribute('aria-label','Seu painel: '+(c.user.global_name||c.user.username))}
   else{b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>';b.setAttribute('aria-label','Entrar no painel')}
 }
 botaoTopo();
-if(!lerRetorno())desenharConta(null);
+lerRetorno().then(veio=>{if(!veio){desenharConta();atualizar()}});
+
 
 rota();
 }
