@@ -831,7 +831,8 @@ async function lerRetorno(){
   let st=null;try{st=sessionStorage.getItem('rc_estado');sessionStorage.removeItem('rc_estado')}catch(e){}
   history.replaceState(null,'',location.pathname+'#painel');rota();
   if(q.get('error')){
-    if(q.get('error')!=='access_denied'&&!q.has('tentou')){consentir(st);return true}
+    let ja=false;try{ja=sessionStorage.getItem('rc_consent')==='1';sessionStorage.removeItem('rc_consent')}catch(e){}
+    if(q.get('error')!=='access_denied'&&!ja){consentir(st);return true}
     desenharConta({erro:q.get('error')==='access_denied'?'Você cancelou o login no Discord.':'O Discord recusou o login.'});return true}
   if(!st||q.get('state')!==st){desenharConta({erro:'O login expirou ou veio de outra aba. Clique em entrar de novo.'});return true}
   desenharConta({carregando:true});
@@ -840,7 +841,7 @@ async function lerRetorno(){
   return true;
 }
 function consentir(){ // primeira vez: o Discord precisa mostrar a tela de autorização
-  const st=Math.random().toString(36).slice(2);try{sessionStorage.setItem('rc_estado',st)}catch(e){}
+  const st=Math.random().toString(36).slice(2);try{sessionStorage.setItem('rc_estado',st);sessionStorage.setItem('rc_consent','1')}catch(e){}
   location.href='https://discord.com/oauth2/authorize?'+new URLSearchParams({client_id:DISCORD.clientId,response_type:'code',redirect_uri:DISCORD.site,scope:'identify',state:st,prompt:'consent'});
 }
 async function atualizar(){
