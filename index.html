@@ -425,7 +425,7 @@ details .c p{margin:0 0 8px}
   <section class="sec" style="padding-top:24px"><div class="box">
     <div class="dossie"><div class="abas" role="tablist" aria-label="Capítulos" id="abas"></div><article class="folha" id="folha" role="tabpanel" aria-live="polite"></article></div>
     <h2 class="tit" style="margin-top:80px">As três <span class="grad">cidades</span></h2>
-    <p class="sub">Cada cidade tem muralha, Chanceler eleito, cofre, imposto e guarda própria.</p>
+    <p class="sub">Cada cidade é um distrito com muralha, Chanceler eleito, cofre, imposto e guarda própria. Ninguém escolhe onde nasce: a Triagem do Conselho decide de qual distrito você é.</p>
     <div class="tres" id="cidades"></div>
     <h2 class="tit" style="margin-top:80px">A guerra que <span class="grad">nunca terminou</span></h2>
     <p class="sub">Ninguém escolhe lado num menu. Cada documento achado na Névoa vai para alguém, e cada entrega pesa na sua reputação.</p>
@@ -443,12 +443,12 @@ details .c p{margin:0 0 8px}
   <header class="cab" style="--img:url(f-cidade.jpg)"><div class="box"><h1>Faça a sua <span class="grad">allowlist</span></h1><p>O acesso é fechado. A allowlist filtra compromisso com a história, não experiência.</p></div></header>
   <section class="sec" style="padding-top:24px"><div class="box dois">
     <ol class="passos">
-      <li><div><b>Entre no Discord</b><span>Leia as regras e a lore. Tudo começa lá.</span></div></li>
-      <li><div><b>Mande a candidatura</b><span>No canal de allowlist: dados fora do jogo e a ficha do personagem.</span></div></li>
-      <li><div><b>Análise da ficha</b><span>Dois avaliadores leem em até 72 horas.</span></div></li>
-      <li><div><b>Entrevista de voz</b><span>De 15 a 20 minutos, com três cenas para responder em personagem e depois explicar fora dele.</span></div></li>
-      <li><div><b>Exame de cidadania</b><span>Na primeira entrada, um questionário curto sobre as regras, dentro do jogo.</span></div></li>
-      <li><div><b>Chegada ao Norte</b><span>Você acorda na triagem do Entreposto. O Velho Tomé, ao lado da Casa de Pesagem, mostra o caminho.</span></div></li>
+      <li><div><b>Entre no Discord</b><span>Só quem está no servidor do Rebel consegue vincular a conta. Leia as regras e a lore.</span></div></li>
+      <li><div><b>Entre no painel</b><span>Clique em Entrar com Discord no painel deste site.</span></div></li>
+      <li><div><b>Escreva a ficha</b><span>Dados fora do jogo, personagem, história em um parágrafo, três situações sorteadas e duas perguntas de lore.</span></div></li>
+      <li><div><b>Passe pela Triagem</b><span>Nove perguntas sem resposta certa. O Conselho lê o seu perfil e define o seu distrito: Paleto Bay, Grapeseed ou Sandy Shores.</span></div></li>
+      <li><div><b>Análise da ficha</b><span>A staff lê em até 72 horas. O resultado aparece no painel e no Discord, com marcação para você.</span></div></li>
+      <li><div><b>Chegada ao seu distrito</b><span>Aprovado, você recebe o cargo Sobrevivente e o do seu distrito. Seu personagem nasce e volta sempre na cidade dele.</span></div></li>
     </ol>
     <aside class="lado"><h3>Antes de se candidatar</h3><ul><li>Ter 18 anos ou mais.</li><li>Microfone funcionando e Discord.</li><li>GTA V original e FiveM instalado.</li><li>Ter lido as regras de heavy RP.</li></ul><a class="ch pri" href="https://discord.gg/8ru8XNbaAx"><span>Entrar no Discord</span></a><p style="color:var(--dim);font-size:14px;margin:14px 0 0">Convite: discord.gg/8ru8XNbaAx. Reprovou? Tente de novo em 14 dias.</p></aside>
   </div></section>
@@ -530,6 +530,19 @@ fieldset{border:0;margin:0;padding:0}
 .lq{margin-bottom:18px}
 .op{display:flex;gap:10px;align-items:flex-start;background:var(--card);padding:12px 14px;margin-top:6px;cursor:pointer;clip-path:var(--clip)}
 .op input{margin-top:4px;width:18px;height:18px;accent-color:var(--ac);flex:none}
+.tri-cab{clip-path:var(--clip);background:linear-gradient(135deg,#173a39,var(--card));padding:20px 22px;margin-bottom:20px}
+.tri-cab small{color:var(--ember);font-weight:800;letter-spacing:.1em;text-transform:uppercase;font-size:12px}
+.tri-cab h4{font-family:Cinzel,serif;font-size:22px;color:#fff;margin:4px 0 8px}
+.tri-cab p{margin:0;color:var(--mut);font-size:15px}
+.dist{clip-path:var(--clip);background:var(--card);border-top:3px solid var(--c);padding:18px 20px;margin-top:12px}
+.dist small{color:var(--c);font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:12px}
+.dist h3{color:#fff;margin:4px 0 6px;font-family:Cinzel,serif}
+.dist em{color:var(--c);font-style:normal;font-weight:700}
+.dist p{margin:6px 0 0;font-size:15px;color:var(--mut)}
+.pop{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.pop span{background:var(--card);padding:6px 12px;font-size:14px;clip-path:var(--clip);border-left:3px solid var(--c)}
+.tri-staff{border-left:3px solid var(--c,var(--line));padding-left:14px;margin:14px 0}
+.tri-staff select{margin-top:6px}
 .op:has(input:checked){outline:1px solid var(--ac)}
 .crit{font-size:14px;color:var(--dim);margin:10px 0 0}
 .dec{display:grid;gap:8px;margin-top:10px}
@@ -663,9 +676,9 @@ abrir(0);
 
 const card=(cor,t,d,tags)=>`<div class="cartao"><div style="--cor:${cor}"><h3 style="color:${cor}">${t}</h3><p>${d}</p>${tags?`<div class="tags">${tags.map(x=>`<span>${x}</span>`).join('')}</div>`:''}</div></div>`;
 $('cidades').innerHTML=[
- ['#7fe3d8','Paleto Bay','A porta de entrada do Norte. Porto, Casa de Pesagem e a triagem do Entreposto, onde todo recém-chegado acorda.',['Casa de Pesagem','Serviços','Porto']],
- ['#d4b866','Grapeseed','O celeiro de Rebel. Lavoura, fazenda e curtume sustentam as outras cidades, e quem alimenta tem voz no Conselho.',['Lavoura','Fazenda','Curtume']],
- ['#e0442f','Sandy Shores','À beira do deserto, perto do Sul. Oficina, aeródromo e as primeiras estradas que levam à Névoa.',['Oficina','Aeródromo','Expedições']],
+ ['#7fe3d8','Distrito 1 · Paleto Bay','A porta do Norte. Porto, serra e a Casa de Pesagem. Sede do Conselho Central, onde a palavra dada vale contrato.',['Pesca','Madeira','Comércio']],
+ ['#d4b866','Distrito 2 · Grapeseed','O celeiro de Rebel. Lavoura, fazenda e curtume sustentam as outras cidades, e quem alimenta tem voz no Conselho.',['Lavoura','Fazenda','Curtume']],
+ ['#e0442f','Distrito 3 · Sandy Shores','À beira do deserto, perto do Sul. Sucata, metal, oficina e aeródromo, de onde partem as expedições para a Névoa.',['Sucata','Metal','Expedições']],
 ].map(c=>card(...c)).join('');
 $('forcas').innerHTML=[
  ['#7fe3d8','O Diretório','Sustenta a Genesis: o controle é o que mantém a humanidade viva. Paga bem por documentos e devolve filtros e água tratada.'],
@@ -739,7 +752,7 @@ const sv=$('svgMapa');
 const Y=y=>8000-y;
 const CAT={cidade:['Cidades','#7fe3d8'],territorio:['Territórios','#d4b866'],foco:['Focos da Névoa','#e0442f'],genesis:['Genesis','#c9d6e0']};
 const PTS=[
- ['cidade','Paleto Bay',-150,6400,'Porta de entrada do Norte. Triagem do Entreposto, Casa de Pesagem, Quadro de serviços e o porto. Todo recém-chegado acorda aqui.'],
+ ['cidade','Paleto Bay',-150,6400,'Distrito 1. Sede do Conselho Central, Casa de Pesagem, Quadro de serviços e o porto. Vive da pesca, da madeira e do comércio.'],
  ['cidade','Grapeseed',1700,4800,'O celeiro de Rebel: lavoura, fazenda e curtume. Quem alimenta as outras cidades tem voz no Conselho.'],
  ['cidade','Sandy Shores',1850,3700,'À beira do lago e do deserto. Oficina, cozinha e as estradas que descem para a Névoa.'],
  ['territorio','Pedreira Davis',2954,2786,'Produz pedra, minério de ferro e de cobre a cada hora para a cidade que a controla.'],
@@ -901,7 +914,7 @@ function sorteio(){ // as mesmas situações voltam se a pessoa recarregar a pá
 }
 function formFicha(){
   return `<form id="formFicha" novalidate>
-  <div class="etapas" id="etapas"><button type="button" data-e="0" aria-current="step">1. Fora do jogo</button><button type="button" data-e="1">2. Personagem</button><button type="button" data-e="2">3. História</button><button type="button" data-e="3">4. Situações</button><button type="button" data-e="4">5. Lore</button></div>
+  <div class="etapas" id="etapas"><button type="button" data-e="0" aria-current="step">1. Fora do jogo</button><button type="button" data-e="1">2. Personagem</button><button type="button" data-e="2">3. História</button><button type="button" data-e="3">4. Situações</button><button type="button" data-e="4">5. Lore</button><button type="button" data-e="5">6. Triagem</button></div>
   <fieldset data-e="0">
     ${campo('idadeJogador','Sua idade (jogador)',inp('idadeJogador','number','min="18" max="99" inputmode="numeric" required'),'É preciso ter 18 anos ou mais.')}
     ${campo('tempoRp','Há quanto tempo joga RP',opc('tempoRp',['Nunca joguei','Menos de 6 meses','6 meses a 2 anos','Mais de 2 anos']))}
@@ -910,8 +923,8 @@ function formFicha(){
   </fieldset>
   <fieldset data-e="1" hidden>
     <div class="duas">${campo('nome','Nome completo do personagem',inp('nome','text','required'))}${campo('apelido','Apelido (opcional)',inp('apelido','text',''))}</div>
-    <div class="duas">${campo('idade','Idade do personagem',inp('idade','number','min="18" max="90" required'),'Personagens são adultos.')}${campo('cidade','Cidade onde vive',opc('cidade',['Paleto Bay','Grapeseed','Sandy Shores']))}</div>
-    <div class="duas">${campo('afiliacao','Para que lado pende',opc('afiliacao',['Diretório','Resistência','Independente','Ainda não sabe']))}${campo('genesis','Relação com a Genesis',opc('genesis',['Colabora','Teme','Odeia','Indiferente','Desconfia, mas depende dela']))}</div>
+    <div class="duas">${campo('idade','Idade do personagem',inp('idade','number','min="18" max="90" required'),'Personagens são adultos. A cidade dele sai da Triagem, na última etapa.')}${campo('afiliacao','Para que lado pende',opc('afiliacao',['Diretório','Resistência','Independente','Ainda não sabe']))}</div>
+    ${campo('genesis','Relação com a Genesis',opc('genesis',['Colabora','Teme','Odeia','Indiferente','Desconfia, mas depende dela']))}
     ${campo('oficio','Ofício: o que sabe fazer e como se sustenta',inp('oficio','text','required'))}
     <div class="cp"><span>Três competências</span><div class="comp" id="comp">${COMPETENCIAS.map((c,i)=>`<label><input type="checkbox" name="competencias" value="${esc(c)}" id="f_comp${i}"> ${esc(c)}</label>`).join('')}</div><small id="compN">Escolha exatamente 3.</small></div>
     ${campo('aparencia','Aparência',txt('aparencia',600,3,'De 3 a 5 linhas: rosto, roupa, marcas, jeito de andar.'))}
@@ -933,16 +946,21 @@ function formFicha(){
     <p class="nota">Duas perguntas para ver se você leu a lore. Escolha uma resposta em cada.</p>
     ${PQ.lore.map((q,i)=>`<div class="lq" role="radiogroup" aria-labelledby="lq_${q.id}"><h4 id="lq_${q.id}">${i+1}. ${esc(q.texto)}</h4>${q.opcoes.map((o,j)=>[o,j]).sort(()=>Math.random()-.5).map(([o,j])=>`<label class="op"><input type="radio" name="lore_${q.id}" value="${j}" data-lore="${q.id}"> <span>${esc(o)}</span></label>`).join('')}</div>`).join('')}
   </fieldset>
+  <fieldset data-e="5" hidden>
+    <div class="tri-cab"><small>Conselho de Rebel · Entrevista de Triagem</small><h4>De onde você é, agora?</h4><p>Todo sobrevivente que chega ao Norte passa por esta entrevista. Não existe resposta certa: responda como o seu personagem responderia. O Conselho cruza o seu perfil com a falta de gente em cada cidade e define o seu distrito: <b>Paleto Bay</b>, <b>Grapeseed</b> ou <b>Sandy Shores</b>. É lá que o seu personagem vai nascer e voltar.</p></div>
+    ${(PQ.triagem||[]).map((q,i)=>`<div class="lq" role="radiogroup" aria-labelledby="tq_${q.id}"><h4 id="tq_${q.id}">${i+1}. ${esc(q.texto)}</h4>${q.opcoes.map((o,j)=>[o,j]).sort(()=>Math.random()-.5).map(([o,j])=>`<label class="op"><input type="radio" name="tri_${q.id}" value="${j}" data-tri="${q.id}"> <span>${esc(o)}</span></label>`).join('')}</div>`).join('')}
+  </fieldset>
   <div class="navf"><button class="ch" type="button" id="fVoltar"><span>Voltar</span></button><span class="rasc" id="rasc">Rascunho salvo neste navegador.</span><button class="ch pri" type="button" id="fAvancar"><span>Continuar</span></button></div>
   <div class="estado" id="fEstado" aria-live="polite"></div>
   </form>`;
 }
 function lerForm(){
   const f=$('formFicha'),o={};
-  o.situacoes=[];o.lore=[];
+  o.situacoes=[];o.lore=[];o.triagem=[];
   for(const el of f.elements){if(!el.name)continue;
     if(el.dataset.sit){o.situacoes.push({id:el.dataset.sit,resposta:el.value});o[el.name]=el.value;continue}
     if(el.dataset.lore){if(el.checked){o.lore.push({id:el.dataset.lore,opcao:+el.value});o[el.name]=el.value}continue}
+    if(el.dataset.tri){if(el.checked){o.triagem.push({id:el.dataset.tri,opcao:+el.value});o[el.name]=el.value}continue}
     if(el.type==='checkbox'){if(el.name==='competencias'){(o.competencias??=[]);if(el.checked)o.competencias.push(el.value)}else o[el.name]=el.checked}else o[el.name]=el.value}
   return o;
 }
@@ -950,12 +968,12 @@ function montarForm(){
   const f=$('formFicha');let etapa=0;
   try{const r=JSON.parse(localStorage.getItem(RASCUNHO)||'null');if(r)for(const el of f.elements){if(!el.name||r[el.name]==null)continue;if(el.type==='radio')el.checked=String(r[el.name])===el.value;else if(el.type==='checkbox')el.checked=el.name==='competencias'?r.competencias?.includes(el.value):!!r[el.name];else el.value=r[el.name]}}catch(e){}
   const conta=()=>{$('contaPal').textContent=(f.historia.value.trim().split(/\s+/).filter(Boolean).length);const n=[...f.querySelectorAll('[name=competencias]:checked')].length;$('compN').textContent=n===3?'3 escolhidas.':`Escolha exatamente 3 (marcadas: ${n}).`;f.querySelectorAll('[name=competencias]').forEach(c=>{c.disabled=!c.checked&&n>=3})};
-  const ir=n=>{etapa=n;f.querySelectorAll('fieldset').forEach(fs=>fs.hidden=+fs.dataset.e!==n);$('etapas').querySelectorAll('button').forEach(b=>b.toggleAttribute('aria-current',+b.dataset.e===n));$('fVoltar').style.visibility=n?'visible':'hidden';$('fAvancar').querySelector('span').textContent=n===4?'Enviar ficha':'Continuar';$('fEstado').textContent='';f.scrollIntoView({block:'start'})};
+  const ir=n=>{etapa=n;f.querySelectorAll('fieldset').forEach(fs=>fs.hidden=+fs.dataset.e!==n);$('etapas').querySelectorAll('button').forEach(b=>b.toggleAttribute('aria-current',+b.dataset.e===n));$('fVoltar').style.visibility=n?'visible':'hidden';$('fAvancar').querySelector('span').textContent=n===5?'Enviar ficha':'Continuar';$('fEstado').textContent='';f.scrollIntoView({block:'start'})};
   f.addEventListener('input',()=>{conta();try{localStorage.setItem(RASCUNHO,JSON.stringify(lerForm()))}catch(e){}});
   $('etapas').addEventListener('click',e=>{const b=e.target.closest('button');if(b)ir(+b.dataset.e)});
   $('fVoltar').onclick=()=>ir(Math.max(0,etapa-1));
   $('fAvancar').onclick=async()=>{
-    if(etapa<4)return ir(etapa+1);
+    if(etapa<5)return ir(etapa+1);
     const est=$('fEstado');est.className='estado';est.textContent='Enviando…';$('fAvancar').disabled=true;
     try{const d=await chamar('/ficha',{metodo:'POST',corpo:lerForm(),token:sessao.token});try{localStorage.removeItem(RASCUNHO);localStorage.removeItem(SORTEIO)}catch(e){}sessao.ficha=d.ficha;salvarConta(sessao);desenharConta()}
     catch(e){est.className='estado erro';est.textContent=e.message;$('fAvancar').disabled=false}
@@ -963,22 +981,29 @@ function montarForm(){
   conta();ir(0);
 }
 
+/* distrito */
+const DIST=(window.RC_ALLOWLIST&&window.RC_ALLOWLIST.distritos)||{};
+const nomeDist=d=>DIST[d]?`Distrito ${DIST[d].numero} · ${DIST[d].nome}`:'';
+function cartaoDist(d,titulo){const x=DIST[d];if(!x)return'';return `<div class="dist" style="--c:${x.cor}"><small>${esc(titulo)}</small><h3>${esc(nomeDist(d))}</h3><em>${esc(x.lema)}.</em><p>${esc(x.texto)}</p></div>`}
+
 /* staff */
 async function desenharStaff(el){
   el.innerHTML='<p>Carregando fichas…</p>';
   try{
-    const {fichas}=await chamar('/fichas',{token:sessao.token});
+    const {fichas,populacao}=await chamar('/fichas',{token:sessao.token});
+    const popHtml=populacao?`<div class="pop">${Object.keys(DIST).map(d=>`<span style="--c:${DIST[d].cor}">${esc(nomeDist(d))}: <b>${populacao[d]||0}</b></span>`).join('')}</div>`:'';
     const aba=document.querySelector('.abasP [data-a=staff]');if(aba)aba.textContent=`Fichas pendentes (${fichas.length})`;
-    if(!fichas.length){el.innerHTML='<p>Nenhuma ficha esperando avaliação.</p>';return}
-    el.innerHTML=fichas.map((f,i)=>{const d=f.dados;return `<details class="fichaS"><summary><img src="${avatar(f.user)}" alt="" width="32" height="32"><span><b>${esc(d.nome)}</b> · ${esc(f.user.global_name||f.user.username)} · ${esc(d.cidade)} </span><em class="nota-mc ${(d.loreAcertos??0)===(d.lore||[]).length?'ok':'no'}">Múltipla escolha: ${d.loreAcertos??0}/${(d.lore||[]).length}</em><small>${data(f.criadoEm)}</small></summary>
+    if(!fichas.length){el.innerHTML=popHtml+'<p>Nenhuma ficha esperando avaliação.</p>';return}
+    el.innerHTML=popHtml+fichas.map((f,i)=>{const d=f.dados,t=d.triagem||{};return `<details class="fichaS"><summary><img src="${avatar(f.user)}" alt="" width="32" height="32"><span><b>${esc(d.nome)}</b> · ${esc(f.user.global_name||f.user.username)} · ${esc(nomeDist(t.distrito)||'sem Triagem')} </span><em class="nota-mc ${(d.loreAcertos??0)===(d.lore||[]).length?'ok':'no'}">Múltipla escolha: ${d.loreAcertos??0}/${(d.lore||[]).length}</em><small>${data(f.criadoEm)}</small></summary>
       <div class="c"><div class="dados">${[['Jogador',`${d.idadeJogador} anos · ${d.tempoRp}`],['Personagem',`${d.idade} anos · ${d.afiliacao}`],['Genesis',d.genesis],['Ofício',d.oficio],['Competências',d.competencias.join(', ')],['Aceita CK',d.aceitaCk]].map(([k,v])=>`<div><small>${k}</small><b>${esc(v)}</b></div>`).join('')}</div>
       ${[['Aparência',d.aparencia],['História',d.historia],['Motivação',d.motivacao],['Medo / defeito',d.medo+' / '+d.defeito],['Vínculos',d.vinculos],['Segredo',d.segredo],['Limites',d.limites],].map(([k,v])=>`<h4>${k}</h4><p class="pre">${esc(v||'—')}</p>`).join('')}
       ${(d.situacoes||[]).map((x,j)=>`<div class="sit"><h4>Situação ${j+1}: ${esc(x.titulo)}</h4><p class="nota">${esc(x.texto)}</p><p class="pre">${esc(x.resposta)}</p><p class="crit"><b>O que avaliar:</b> ${esc(x.criterio)}</p></div>`).join('')}
       <h4>Múltipla escolha: ${d.loreAcertos??0} de ${(d.lore||[]).length} certas</h4>${(d.lore||[]).map(x=>`<p class="pre"><b style="color:${x.certa?'#2ecc71':'var(--ember)'}">${x.certa?'Certa':'Errada'}</b> · ${esc(x.texto)}<br>${esc(x.escolhida)}</p>`).join('')}
+      ${t.distrito?`<div class="tri-staff" style="--c:${DIST[t.distrito]?.cor}"><h4>Triagem: ${esc(nomeDist(t.distrito))}</h4><p class="nota">${(t.ordem||Object.keys(DIST)).map((x,k)=>`${k+1}º ${esc(nomeDist(x))}: ${t.pontos?.[x]??0} pontos, ${t.pop?.[x]??0} no distrito${(t.lotados||[]).includes(x)?' (lotado)':''}`).join('<br>')}</p>${(t.respostas||[]).map(x=>`<p class="pre"><b>${esc(x.texto)}</b><br>${esc(x.escolhida)}</p>`).join('')}<label class="cp" for="dist${i}"><span>Distrito ao aprovar</span><select id="dist${i}">${Object.keys(DIST).map(x=>`<option value="${x}" ${x===t.distrito?'selected':''}>${esc(nomeDist(x))}${x===t.distrito?' (Triagem)':''}</option>`).join('')}</select></label></div>`:''}
       <label class="cp" for="mot${i}"><span>Recado ou motivo (obrigatório para reprovar)</span><textarea id="mot${i}" rows="3"></textarea></label>
-      <div class="acoes2"><button class="ch pri" type="button" data-dec="1" data-id="${esc(f.user.id)}" data-i="${i}"><span>Aprovar e dar o cargo</span></button><button class="ch ver" type="button" data-dec="0" data-id="${esc(f.user.id)}" data-i="${i}"><span>Reprovar</span></button></div><div class="estado" id="est${i}"></div></div></details>`}).join('');
+      <div class="acoes2"><button class="ch pri" type="button" data-dec="1" data-id="${esc(f.user.id)}" data-i="${i}"><span>Aprovar e dar os cargos</span></button><button class="ch ver" type="button" data-dec="0" data-id="${esc(f.user.id)}" data-i="${i}"><span>Reprovar</span></button></div><div class="estado" id="est${i}"></div></div></details>`}).join('');
     el.onclick=async e=>{const b=e.target.closest('button[data-dec]');if(!b)return;const i=b.dataset.i,est=$('est'+i);est.className='estado';est.textContent='Salvando…';
-      try{await chamar(`/fichas/${b.dataset.id}/decisao`,{metodo:'POST',corpo:{aprovar:b.dataset.dec==='1',motivo:$('mot'+i).value},token:sessao.token});est.textContent='Feito. O resultado foi publicado no Discord.';b.closest('details').style.opacity=.5;b.parentElement.remove()}
+      try{await chamar(`/fichas/${b.dataset.id}/decisao`,{metodo:'POST',corpo:{aprovar:b.dataset.dec==='1',motivo:$('mot'+i).value,distrito:$('dist'+i)?.value},token:sessao.token});est.textContent='Feito. O resultado foi publicado no Discord.';b.closest('details').style.opacity=.5;b.parentElement.remove()}
       catch(err){est.className='estado erro';est.textContent=err.message}};
   }catch(e){el.innerHTML=`<p class="estado erro">${esc(e.message)}</p>`}
 }
@@ -988,7 +1013,7 @@ async function desenharDecisoes(el){
   try{
     const {fichas}=await chamar('/fichas/decididas',{token:sessao.token});
     if(!fichas.length){el.innerHTML='<p>Nenhuma decisão nos últimos 60 dias.</p>';return}
-    el.innerHTML=`<div class="dec">${fichas.map(f=>`<div class="decl"><img src="${avatar(f.user)}" alt="" width="32" height="32"><div><b>${esc(f.nome)}</b> · ${esc(f.user.global_name||f.user.username)} · ${esc(f.cidade||'')}<small>${f.estado==='aprovado'?'<span class="ok">Aprovada</span>':'<span class="no">Reprovada</span>'} por ${esc(f.avaliador?.username||'?')} em ${data(f.decididoEm)} · múltipla escolha ${f.loreAcertos??0}/${f.loreTotal||0}</small>${f.motivo?`<p>${esc(f.motivo)}</p>`:''}</div></div>`).join('')}</div>`;
+    el.innerHTML=`<div class="dec">${fichas.map(f=>`<div class="decl"><img src="${avatar(f.user)}" alt="" width="32" height="32"><div><b>${esc(f.nome)}</b> · ${esc(f.user.global_name||f.user.username)} ${f.distrito?' · '+esc(nomeDist(f.distrito)):''}<small>${f.estado==='aprovado'?'<span class="ok">Aprovada</span>':'<span class="no">Reprovada</span>'} por ${esc(f.avaliador?.username||'?')} em ${data(f.decididoEm)} · múltipla escolha ${f.loreAcertos??0}/${f.loreTotal||0}</small>${f.motivo?`<p>${esc(f.motivo)}</p>`:''}</div></div>`).join('')}</div>`;
   }catch(e){el.innerHTML=`<p class="estado erro">${esc(e.message)}</p>`}
 }
 function desenharConta(c){
@@ -1006,8 +1031,8 @@ function desenharConta(c){
   document.querySelector('.pn').classList.add('logado');
   sessao=s;const u=s.user,m=s.member||{},f=s.ficha||{estado:'sem_ficha'};
   const selo={
-    aprovado:`<div class="selo2" style="--c:#2ecc71"><div><b>Allowlist aprovada</b><p>O cargo ${esc(DISCORD.cargoAprovado)} já está no seu Discord. Conecte no servidor: você acorda na triagem do Entreposto.</p></div></div>`,
-    pendente:`<div class="selo2" style="--c:#d4b866"><div><b>Ficha em análise</b><p>Enviada em ${data(f.em)}. A staff lê em até 72 horas, e o resultado aparece aqui e no Discord, com marcação para você.</p></div></div>`,
+    aprovado:`<div class="selo2" style="--c:#2ecc71"><div><b>Allowlist aprovada</b><p>O cargo ${esc(DISCORD.cargoAprovado)}${f.distrito?' e o do seu distrito já estão':' já está'} no seu Discord. Conecte no servidor${f.distrito?': o seu personagem nasce em '+esc(DIST[f.distrito]?.nome||''):''}.</p></div></div>${cartaoDist(f.distrito,'Seu distrito')}`,
+    pendente:`<div class="selo2" style="--c:#d4b866"><div><b>Ficha em análise</b><p>Enviada em ${data(f.em)}. A staff lê em até 72 horas, e o resultado aparece aqui e no Discord, com marcação para você.</p></div></div>${cartaoDist(f.distrito,'A Triagem te destinou a')}`,
     reprovado:`<div class="selo2" style="--c:var(--ember)"><div><b>Ficha reprovada</b><p>${esc(f.motivo||'Sem motivo informado.')}</p><p>${f.pode?'Você já pode mandar uma nova ficha.':'Nova tentativa a partir de '+data(f.podeEm)+'.'}</p></div></div>`,
     sem_ficha:`<div class="selo2" style="--c:var(--ac)"><div><b>Conta vinculada</b><p>Falta a sua ficha de allowlist. Preencha abaixo: leva uns 15 minutos e o rascunho fica salvo.</p></div></div>`,
   }[f.estado]||'';
