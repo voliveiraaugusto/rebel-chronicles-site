@@ -831,7 +831,7 @@ async function lerRetorno(){
   let st=null;try{st=sessionStorage.getItem('rc_estado');sessionStorage.removeItem('rc_estado')}catch(e){}
   history.replaceState(null,'',location.pathname+'#painel');rota();
   if(q.get('error')){
-    if(q.get('error')==='consent_required'||q.get('error')==='interaction_required'){consentir(st);return true}
+    if(q.get('error')!=='access_denied'&&!q.has('tentou')){consentir(st);return true}
     desenharConta({erro:q.get('error')==='access_denied'?'Você cancelou o login no Discord.':'O Discord recusou o login.'});return true}
   if(!st||q.get('state')!==st){desenharConta({erro:'O login expirou ou veio de outra aba. Clique em entrar de novo.'});return true}
   desenharConta({carregando:true});
