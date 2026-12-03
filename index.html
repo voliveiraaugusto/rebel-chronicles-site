@@ -761,6 +761,7 @@ const DISCORD={
   clientId:'1576230599574683780',                                   // ID do aplicativo no Discord Developer Portal (público)
   guildId:'1576230045700071546',                 // servidor Rebel Chronicles
   convite:'https://discord.gg/8ru8XNbaAx',
+  site:'https://voliveiraaugusto.github.io/rebel-chronicles-site/',   // endereço oficial (cadastrado em OAuth2 > Redirects)
   // ID do cargo -> nome. Cargos que liberam a allowlist no jogo ficam com libera:true.
   cargos:{},
 };
@@ -815,8 +816,11 @@ function desenharConta(c){
   if(c&&c.fora){el.innerHTML=`<h2>Conta não vinculada</h2><div class="selo2" style="--c:var(--ember)"><div><b>Você não está no Discord do Rebel</b><p>${esc(c.user.global_name||c.user.username)}, só membros do nosso servidor podem vincular a conta. Entre pelo convite e depois clique em entrar de novo.</p></div></div><div class="acoes2"><a class="ch ver" href="${DISCORD.convite}"><span>Entrar no Discord</span></a><button class="ch" type="button" id="btnEntrar"><span>Tentar de novo</span></button></div>`;$('btnEntrar').onclick=entrar;return}
   const conta=c&&c.user&&c.member?c:lerConta();
   if(!conta){
-    const aviso=!DISCORD.clientId?'O login com Discord está sendo configurado pela direção. Volte em breve.':(!podeLogar()?'O login funciona no endereço oficial do site; esta é uma prévia.':'');
-    el.innerHTML=`<h2>Vincule sua conta</h2><p>Use o Discord para entrar. Você precisa estar no servidor do Rebel Chronicles.</p><div class="acoes2"><button class="ch dc" type="button" id="btnEntrar" ${podeLogar()?'':'disabled'}><span>${dcIcone}Entrar com Discord</span></button></div><div class="estado ${c&&c.erro?'erro':''}">${esc(c&&c.erro||aviso)}</div>`;
+    if(DISCORD.clientId&&!podeLogar()){
+      el.innerHTML=`<h2>Vincule sua conta</h2><p>Use o Discord para entrar. Você precisa estar no servidor do Rebel Chronicles.</p><div class="acoes2"><a class="ch dc" href="${DISCORD.site}#painel"><span>${dcIcone}Entrar com Discord</span></a></div><div class="estado">O login abre no site oficial do Rebel Chronicles.</div>`;return;
+    }
+    const aviso=!DISCORD.clientId?'O login com Discord está sendo configurado pela direção. Volte em breve.':'';
+    el.innerHTML=`<h2>Vincule sua conta</h2><p>Use o Discord para entrar. Você precisa estar no servidor do Rebel Chronicles.</p><div class="acoes2"><button class="ch dc" type="button" id="btnEntrar" ${DISCORD.clientId?'':'disabled'}><span>${dcIcone}Entrar com Discord</span></button></div><div class="estado ${c&&c.erro?'erro':''}">${esc(c&&c.erro||aviso)}</div>`;
     $('btnEntrar').onclick=entrar;return;
   }
   const u=conta.user,m=conta.member,cg=DISCORD.cargos;
