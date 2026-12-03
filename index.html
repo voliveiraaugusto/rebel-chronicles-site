@@ -554,7 +554,7 @@ fieldset{border:0;margin:0;padding:0}
         <li>Passe pela Triagem: nove perguntas sem resposta certa. O Conselho define o seu distrito pelo seu perfil e pela falta de gente em cada um.</li>
         <li>A staff avalia em até 72 horas. Aprovado, você recebe os cargos Sobrevivente e o do seu distrito no Discord, e já pode entrar no servidor.</li>
       </ol>
-      <ul style="font-size:14px;color:var(--mut);padding-left:18px;margin:14px 0 0"><li>Ter 18 anos ou mais. Personagens também são adultos.</li><li>Microfone funcionando, GTA V original e FiveM instalado.</li><li>Ler as regras e a lore antes. Reprovou? Tente de novo em 14 dias.</li></ul>
+      <ul style="font-size:14px;color:var(--mut);padding-left:18px;margin:14px 0 0"><li>Ter 18 anos ou mais. Personagens também são adultos.</li><li>Microfone funcionando, GTA V original e FiveM instalado.</li><li>Ler as regras e a lore antes. Reprovou? Leia o motivo e tente de novo em 15 minutos.</li></ul>
       <p style="font-size:14px;margin-top:16px">O site nunca vê a sua senha. O acesso fica só neste navegador e expira sozinho; "Desvincular" apaga na hora.</p>
       <a class="ch" href="https://discord.gg/8ru8XNbaAx" style="margin-top:8px"><span>Entrar no Discord do Rebel</span></a>
     </div>
@@ -988,8 +988,12 @@ async function desenharStaff(el){
       <h4>Múltipla escolha: ${d.loreAcertos??0} de ${(d.lore||[]).length} certas</h4>${(d.lore||[]).map(x=>`<p class="pre"><b style="color:${x.certa?'#2ecc71':'var(--ember)'}">${x.certa?'Certa':'Errada'}</b> · ${esc(x.texto)}<br>${esc(x.escolhida)}</p>`).join('')}
       ${t.distrito?`<div class="tri-staff" style="--c:${DIST[t.distrito]?.cor}"><h4>Triagem: ${esc(nomeDist(t.distrito))}</h4><p class="nota">${(t.ordem||Object.keys(DIST)).map((x,k)=>`${k+1}º ${esc(nomeDist(x))}: ${t.pontos?.[x]??0} pontos, ${t.pop?.[x]??0} no distrito${(t.lotados||[]).includes(x)?' (lotado)':''}`).join('<br>')}</p>${(t.respostas||[]).map(x=>`<p class="pre"><b>${esc(x.texto)}</b><br>${esc(x.escolhida)}</p>`).join('')}<label class="cp" for="dist${i}"><span>Distrito ao aprovar</span><select id="dist${i}">${Object.keys(DIST).map(x=>`<option value="${x}" ${x===t.distrito?'selected':''}>${esc(nomeDist(x))}${x===t.distrito?' (Triagem)':''}</option>`).join('')}</select></label></div>`:''}
       <label class="cp" for="mot${i}"><span>Recado ou motivo (obrigatório para reprovar)</span><textarea id="mot${i}" rows="3"></textarea></label>
-      <div class="acoes2"><button class="ch pri" type="button" data-dec="1" data-id="${esc(f.user.id)}" data-i="${i}"><span>Aprovar e dar os cargos</span></button><button class="ch ver" type="button" data-dec="0" data-id="${esc(f.user.id)}" data-i="${i}"><span>Reprovar</span></button></div><div class="estado" id="est${i}"></div></div></details>`}).join('');
-    el.onclick=async e=>{const b=e.target.closest('button[data-dec]');if(!b)return;const i=b.dataset.i,est=$('est'+i);est.className='estado';est.textContent='Salvando…';
+      <div class="acoes2"><button class="ch pri" type="button" data-dec="1" data-id="${esc(f.user.id)}" data-i="${i}"><span>Aprovar e dar os cargos</span></button><button class="ch ver" type="button" data-dec="0" data-id="${esc(f.user.id)}" data-i="${i}"><span>Reprovar</span></button><button class="ch" type="button" data-del="${esc(f.user.id)}" data-i="${i}"><span>Apagar sem avaliar</span></button></div><div class="estado" id="est${i}"></div></div></details>`}).join('');
+    el.onclick=async e=>{
+      const del=e.target.closest('button[data-del]');
+      if(del){const est=$('est'+del.dataset.i);if(!confirm('Apagar esta ficha sem avaliar? A pessoa pode mandar outra na hora e nada é publicado no canal de resultados.'))return;est.className='estado';est.textContent='Apagando…';
+        try{await chamar(`/fichas/${del.dataset.id}/apagar`,{metodo:'POST',corpo:{cargos:false},token:sessao.token});est.textContent='Ficha apagada.';del.closest('details').style.opacity=.45;del.parentElement.remove()}catch(err){est.className='estado erro';est.textContent=err.message}return}
+      const b=e.target.closest('button[data-dec]');if(!b)return;const i=b.dataset.i,est=$('est'+i);est.className='estado';est.textContent='Salvando…';
       try{await chamar(`/fichas/${b.dataset.id}/decisao`,{metodo:'POST',corpo:{aprovar:b.dataset.dec==='1',motivo:$('mot'+i).value,distrito:$('dist'+i)?.value},token:sessao.token});est.textContent='Feito. O resultado foi publicado no Discord.';b.closest('details').style.opacity=.5;b.parentElement.remove()}
       catch(err){est.className='estado erro';est.textContent=err.message}};
   }catch(e){el.innerHTML=`<p class="estado erro">${esc(e.message)}</p>`}
@@ -997,10 +1001,19 @@ async function desenharStaff(el){
 
 async function desenharDecisoes(el){
   el.innerHTML='<p>Carregando decisões…</p>';
+  const liberar=`<div class="tri-staff" style="--c:var(--ember)"><h4>Liberar alguém para refazer a allowlist</h4><p class="nota">Apaga a ficha e a decisão. Marque a caixa para tirar também o cargo Sobrevivente e o do distrito: sem isso, quem foi aprovado continua aprovado. Serve também para quem foi aprovado fora do site.</p><div class="duas"><label class="cp" for="libId"><span>ID do Discord</span><input id="libId" inputmode="numeric" placeholder="Ex.: 123456789012345678"></label><label class="cb" style="align-self:end"><input type="checkbox" id="libCargos" checked> Tirar os cargos do Discord</label></div><div class="acoes2"><button class="ch ver" type="button" id="libBtn"><span>Apagar e liberar</span></button></div><div class="estado" id="libEst"></div></div>`;
+  const apagar=async(id,nome,cargos,est)=>{
+    if(!/^\d{15,21}$/.test(id)){est.className='estado erro';est.textContent='Esse ID do Discord não parece certo.';return false}
+    if(!confirm(`Apagar a ficha e a decisão de ${nome||id}${cargos?' e tirar os cargos do Discord':''}? A pessoa vai poder mandar uma ficha nova. Não dá para desfazer.`))return false;
+    est.className='estado';est.textContent='Apagando…';
+    try{const d=await chamar(`/fichas/${id}/apagar`,{metodo:'POST',corpo:{cargos},token:sessao.token});est.textContent=`Feito.${d.tirados&&d.tirados.length?' Cargos retirados: '+d.tirados.join(', ')+'.':''} A pessoa já pode mandar uma ficha nova.`;return true}
+    catch(e){est.className='estado erro';est.textContent=e.message;return false}
+  };
   try{
     const {fichas}=await chamar('/fichas/decididas',{token:sessao.token});
-    if(!fichas.length){el.innerHTML='<p>Nenhuma decisão nos últimos 60 dias.</p>';return}
-    el.innerHTML=`<div class="dec">${fichas.map(f=>`<div class="decl"><img src="${avatar(f.user)}" alt="" width="32" height="32"><div><b>${esc(f.nome)}</b> · ${esc(f.user.global_name||f.user.username)} ${f.distrito?' · '+esc(nomeDist(f.distrito)):''}<small>${f.estado==='aprovado'?'<span class="ok">Aprovada</span>':'<span class="no">Reprovada</span>'} por ${esc(f.avaliador?.username||'?')} em ${data(f.decididoEm)} · múltipla escolha ${f.loreAcertos??0}/${f.loreTotal||0}</small>${f.motivo?`<p>${esc(f.motivo)}</p>`:''}</div></div>`).join('')}</div>`;
+    el.innerHTML=liberar+(fichas.length?`<div class="dec">${fichas.map((f,i)=>`<div class="decl"><img src="${avatar(f.user)}" alt="" width="32" height="32"><div><b>${esc(f.nome)}</b> · ${esc(f.user.global_name||f.user.username)}${f.distrito?' · '+esc(nomeDist(f.distrito)):''}<small>${f.estado==='aprovado'?'<span class="ok">Aprovada</span>':'<span class="no">Reprovada</span>'} por ${esc(f.avaliador?.username||'?')} em ${data(f.decididoEm)} · múltipla escolha ${f.loreAcertos??0}/${f.loreTotal||0}</small>${f.motivo?`<p>${esc(f.motivo)}</p>`:''}<div class="acoes2" style="margin-top:8px"><button class="ch ver" type="button" data-apagar="${esc(f.user.id)}" data-nome="${esc(f.nome)}" data-aprovado="${f.estado==='aprovado'?1:0}" data-i="${i}"><span>${f.estado==='aprovado'?'Apagar aprovação e tirar cargos':'Apagar decisão'}</span></button></div><div class="estado" id="decEst${i}"></div></div></div>`).join('')}</div>`:'<p>Nenhuma decisão nos últimos 60 dias.</p>');
+    $('libBtn').onclick=async()=>{if(await apagar($('libId').value.trim(),'',$('libCargos').checked,$('libEst')))$('libId').value=''};
+    el.querySelectorAll('[data-apagar]').forEach(b=>b.onclick=async()=>{if(await apagar(b.dataset.apagar,b.dataset.nome,b.dataset.aprovado==='1',$('decEst'+b.dataset.i)))b.closest('.decl').style.opacity=.45});
   }catch(e){el.innerHTML=`<p class="estado erro">${esc(e.message)}</p>`}
 }
 function desenharConta(c){
@@ -1020,7 +1033,7 @@ function desenharConta(c){
   const selo={
     aprovado:`<div class="selo2" style="--c:#2ecc71"><div><b>Allowlist aprovada</b><p>O cargo ${esc(DISCORD.cargoAprovado)}${f.distrito?' e o do seu distrito já estão':' já está'} no seu Discord. Conecte no servidor${f.distrito?': o seu personagem nasce em '+esc(DIST[f.distrito]?.nome||''):''}.</p></div></div>${cartaoDist(f.distrito,'Seu distrito')}`,
     pendente:`<div class="selo2" style="--c:#d4b866"><div><b>Ficha em análise</b><p>Enviada em ${data(f.em)}. A staff lê em até 72 horas, e o resultado aparece aqui e no Discord, com marcação para você.</p></div></div>${cartaoDist(f.distrito,'A Triagem te destinou a')}`,
-    reprovado:`<div class="selo2" style="--c:var(--ember)"><div><b>Ficha reprovada</b><p>${esc(f.motivo||'Sem motivo informado.')}</p><p>${f.pode?'Você já pode mandar uma nova ficha.':'Nova tentativa a partir de '+data(f.podeEm)+'.'}</p></div></div>`,
+    reprovado:`<div class="selo2" style="--c:var(--ember)"><div><b>Ficha reprovada</b><p>${esc(f.motivo||'Sem motivo informado.')}</p><p>${f.pode?'Você já pode mandar uma nova ficha.':'Nova tentativa a partir das '+new Date(f.podeEm).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+' (15 minutos depois da avaliação). Recarregue a página nessa hora.'}</p></div></div>`,
     sem_ficha:`<div class="selo2" style="--c:var(--ac)"><div><b>Conta vinculada</b><p>Falta a sua ficha de allowlist. Preencha abaixo: leva uns 15 minutos e o rascunho fica salvo.</p></div></div>`,
   }[f.estado]||'';
   const podeFicha=f.estado==='sem_ficha'||(f.estado==='reprovado'&&f.pode);
