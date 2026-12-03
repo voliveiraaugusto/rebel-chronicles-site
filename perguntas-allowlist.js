@@ -5,12 +5,12 @@ window.RC_ALLOWLIST = {
   {
    "id": "filtro",
    "titulo": "O último minuto de filtro",
-   "texto": "Você está numa expedição na Névoa densa com dois companheiros, e o seu filtro tem menos de um minuto. Na saída de um laboratório, três homens armados com braçadeira do Diretório cercam o grupo e exigem os documentos que vocês acharam. Um dos seus companheiros sussurra que dá para reagir, porque \"são só três\". O que seu personagem faz, minuto a minuto?"
+   "texto": "Você está numa expedição no Nevoeiro denso com dois companheiros, e o seu filtro tem menos de um minuto. Na saída de um galpão abandonado desde a evacuação, três homens armados com braçadeira de outro distrito cercam o grupo e exigem as caixas de remédio que vocês acharam. Um dos seus companheiros sussurra que dá para reagir, porque \"são só três\". O que seu personagem faz, minuto a minuto?"
   },
   {
    "id": "celeiro",
    "titulo": "O armazém da cidade",
-   "texto": "Faltou comida no Norte. Você trabalha no armazém da sua cidade, e o Chanceler proibiu dar comida a quem não tem cidadania. Uma família que chegou ao Norte semana passada, ainda sem cidadania, pede um saco de grãos para uma criança doente. Um guarda está do outro lado do pátio e ainda não viu. O que você faz, e como lida com o que vier depois?"
+   "texto": "A entrega de grãos do Distrito 2 atrasou e faltou comida. Você trabalha no armazém do seu distrito, e o Chanceler proibiu dar comida a quem não tem cidadania. Uma família que chegou ao Norte semana passada, ainda sem cidadania, pede um saco de grãos para uma criança doente. Um guarda está do outro lado do pátio e ainda não viu. O que você faz, e como lida com o que vier depois?"
   },
   {
    "id": "meta",
@@ -24,13 +24,13 @@ window.RC_ALLOWLIST = {
   },
   {
    "id": "anomalia",
-   "titulo": "O uniforme rasgado",
-   "texto": "Na borda da Névoa, ao entardecer, você vê por alguns segundos um vulto com o uniforme rasgado da Genesis. O braço dele está aberto até o osso e se fecha sozinho enquanto ele some entre as árvores. Ninguém do seu grupo viu. O que seu personagem faz com isso naquela hora, e nos dias seguintes?"
+   "titulo": "Quem saiu do cinza",
+   "texto": "Na borda do Nevoeiro, ao entardecer, você vê uma pessoa sair do cinza andando devagar, sem máscara, com roupas de antes do Silêncio. Ela olha na sua direção por alguns segundos e volta para dentro. Ninguém do seu grupo viu. O que seu personagem faz com isso naquela hora, e nos dias seguintes?"
   },
   {
    "id": "proposta",
    "titulo": "A proposta do Chanceler",
-   "texto": "O Chanceler da sua cidade te chama para conversar em particular. Ele oferece um posto na guarda, cidadania para a sua família e água tratada todo mês. Em troca, quer o nome e o esconderijo do contato da Resistência que salvou a sua vida na Névoa semanas atrás. Você tem até amanhã para responder. O que seu personagem pensa, decide e faz?"
+   "texto": "O Chanceler da sua cidade te chama para conversar em particular. Ele oferece um posto na guarda, cidadania para a sua família e água tratada todo mês. Em troca, quer o nome e o esconderijo do contrabandista que salvou a sua vida no Nevoeiro semanas atrás, e que vende filtros sem pagar imposto. Você tem até amanhã para responder. O que seu personagem pensa, decide e faz?"
   },
   {
    "id": "algema",
@@ -38,30 +38,30 @@ window.RC_ALLOWLIST = {
    "texto": "No meio de uma abordagem, outro jogador manda um /me dizendo que te algemou e já revistou a sua mochila. Você não estava rendido, ninguém apontou arma e não houve chance de reagir. A cena continua, com mais três pessoas em volta. O que você faz dentro do personagem, e o que faz fora dele?"
   },
   {
-   "id": "provacao",
-   "titulo": "A última prova",
-   "texto": "Você chegou à prova final da Provação, transmitida para todo o Norte. O parceiro que entrou na arena com você está ferido e não consegue andar. Se seguir sozinho, você vence e leva os privilégios e recursos prometidos ao vencedor. Se o carregar, quase certamente perde. Um homem de terno, sem crachá da Genesis, observa tudo da arquibancada, anotando. O que seu personagem faz, e como vive com isso depois?"
+   "id": "troca",
+   "titulo": "A troca suspensa",
+   "texto": "Depois de uma briga na fronteira, o Conselho do seu distrito suspendeu a troca com um dos outros dois. Seu irmão mora lá e manda dizer, por um mensageiro, que a comida acabou na casa dele. A estrada está vigiada pela guarda do seu próprio distrito, e quem for pego levando carga vai preso. O que seu personagem faz, e como vive com isso depois?"
   }
  ],
  "lore": [
   {
-   "id": "nevoa",
-   "texto": "Segundo os registros que vazaram, por que a versão oficial da Genesis sobre a Névoa é suspeita?",
+   "id": "silencio",
+   "texto": "O que foi o Silêncio?",
    "opcoes": [
-    "Porque os relatórios mostram que a Névoa começou numa guerra entre Paleto Bay e Sandy Shores, e a Genesis só assumiu a evacuação depois.",
-    "Porque os registros de evacuação foram alterados, a segurança da instalação foi desligada antes da liberação e equipes chegaram horas antes do alarme.",
-    "Porque os laudos indicam que a Névoa é um fenômeno natural da seca, que a Genesis escondeu para controlar a venda de filtros e máscaras.",
-    "Porque os documentos provam que a Resistência sabotou o laboratório subterrâneo, e que a Genesis tentou conter o vazamento sozinha."
+    "Uma guerra nuclear anunciada pelas grandes potências, que destruiu as capitais numa única noite e deixou o céu sem chuva.",
+    "O dia em que os rádios chiaram juntos, os satélites sumiram e os aviões não chegaram: o mundo parou de responder, sem explicação oficial.",
+    "Um apagão provocado pela Genesis Industries, que desligou a rede de energia do mundo para assumir o controle das cidades.",
+    "Uma epidemia que começou nos trens de refugiados e calou as cidades, uma por uma, ao longo de poucas semanas."
    ]
   },
   {
-   "id": "governo",
-   "texto": "Como o território de Rebel é governado?",
+   "id": "nevoeiro",
+   "texto": "O que se sabe, com certeza, sobre o Nevoeiro?",
    "opcoes": [
-    "A Genesis nomeia um governador único para as três cidades, que responde diretamente ao Departamento Prometheus.",
-    "Cada força (Diretório, Resistência e Independentes) elege um prefeito, e os três dividem as cidades e os impostos entre si.",
-    "Cada cidade tem um Chanceler, autoridade máxima do seu território, e o que afeta Rebel inteiro é decidido pelos três no Conselho.",
-    "As cidades não têm governo próprio: a guarda da Genesis decide tudo, e quem tiver mais armas manda em cada território."
+    "Que é um gás que vazou de uma instalação da Genesis, e que a máscara certa protege quem entra nele para sempre.",
+    "Que surgiu durante a evacuação, cobriu a cidade em minutos, e que quem tem contato com ele, cedo ou tarde, morre. O que ele é, ninguém sabe.",
+    "Que é a fumaça dos incêndios do Silêncio, presa pela falta de chuva, e que vai se dissipar quando as chuvas voltarem.",
+    "Que foi criado pelos distritos para isolar o Sul, e que o Conselho Central sabe como desligá-lo quando quiser."
    ]
   }
  ],
@@ -71,7 +71,7 @@ window.RC_ALLOWLIST = {
    "texto": "Na Triagem do Entreposto, o fiscal abre a sua mochila. O que ele encontra de mais valioso?",
    "opcoes": [
     "Um caderno com nomes, dívidas e quem deve favor a quem.",
-    "Sementes embrulhadas num pano, guardadas desde antes da Névoa.",
+    "Sementes embrulhadas num pano, guardadas desde antes do Silêncio.",
     "Ferramentas e peças de motor tiradas de uma carcaça na estrada."
    ]
   },
@@ -104,16 +104,16 @@ window.RC_ALLOWLIST = {
   },
   {
    "id": "sul",
-   "texto": "Dizem que no Sul, dentro da Névoa, ainda há galpões cheios. O que você pensa disso?",
+   "texto": "Dizem que no Sul, dentro do Nevoeiro, ainda há armazéns cheios desde a evacuação. O que você pensa disso?",
    "opcoes": [
     "Quem voltar de lá com carga vai precisar de alguém honesto para pesar e vender.",
-    "Não vale um pulmão. Alguém precisa ficar e manter a terra viva.",
+    "Não vale a vida. Quem entra lá, cedo ou tarde, morre. Alguém precisa ficar e manter a terra.",
     "Com máscara, filtro e um bom caminhão, eu iria na próxima expedição."
    ]
   },
   {
    "id": "conselho",
-   "texto": "Se você tivesse uma cadeira no Conselho dos três Chanceleres, pelo que lutaria primeiro?",
+   "texto": "Se você tivesse uma cadeira no Conselho Central, pelo que lutaria primeiro?",
    "opcoes": [
     "Acordos escritos entre as cidades e um porto aberto ao comércio.",
     "Que ninguém passe fome, e que quem alimenta Rebel seja ouvido.",
@@ -152,22 +152,22 @@ window.RC_ALLOWLIST = {
   "d1": {
    "numero": 1,
    "nome": "Paleto Bay",
-   "lema": "A porta do Norte",
-   "texto": "Porto, serra e a Casa de Pesagem. Sede do Conselho Central, onde a palavra dada vale contrato. Vive da pesca, da madeira e do comércio de tudo o que passa pelo Pesador.",
+   "lema": "O centro comercial e administrativo",
+   "texto": "Conselho Central, triagem dos recém-chegados, porto e a circulação de mercadorias. Vive da pesca, da madeira e de tudo o que passa pela Casa de Pesagem.",
    "cor": "#7fe3d8"
   },
   "d2": {
    "numero": 2,
    "nome": "Grapeseed",
-   "lema": "O celeiro de Rebel",
-   "texto": "Lavoura, fazenda, cozinha e curtume. Alimenta as outras duas cidades e cobra caro por isso: quem põe comida na mesa de Rebel tem voz no Conselho.",
+   "lema": "Quem alimenta Rebel",
+   "texto": "Lavouras, criação de animais e cozinhas distritais que sustentam boa parte da população. Quem põe comida na mesa dos outros tem voz no Conselho.",
    "cor": "#d4b866"
   },
   "d3": {
    "numero": 3,
    "nome": "Sandy Shores",
-   "lema": "A beira do deserto",
-   "texto": "Sucata, metal, oficina, combustível e aeródromo. A cidade mais perto do Sul, de onde partem as expedições para a Névoa. Aqui ninguém pergunta de onde veio a peça.",
+   "lema": "Quem mantém Rebel funcionando",
+   "texto": "Combustível, sucata, metalurgia e reparos. O distrito mais perto do Sul, de onde partem as expedições para a borda do Nevoeiro.",
    "cor": "#e0442f"
   }
  }
