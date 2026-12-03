@@ -914,7 +914,7 @@ function formFicha(){
     ${campo('aparencia','Aparência',txt('aparencia',600,3,'De 3 a 5 linhas: rosto, roupa, marcas, jeito de andar.'))}
   </fieldset>
   <fieldset data-e="2" hidden>
-    ${campo('historia','História',txt('historia',3500,12,'De onde veio, o que perdeu, o que conquistou, como sobreviveu à Névoa e à Genesis.'),'<span id="contaPal">0</span> palavras (mínimo 150, ideal até 500).')}
+    ${campo('historia','História (um parágrafo)',txt('historia',1500,6,'Em um parágrafo: de onde veio, o que perdeu e como sobreviveu à Névoa e à Genesis.'),'<span id="contaPal">0</span> palavras (mínimo 40).')}
     ${campo('motivacao','O que move o personagem hoje',txt('motivacao',400,2))}
     <div class="duas">${campo('medo','Medo',inp('medo','text','maxlength="200"'))}${campo('defeito','Defeito marcante',inp('defeito','text','maxlength="200"'))}</div>
     ${campo('vinculos','Vínculos: duas pessoas, lugares ou dívidas que importam',txt('vinculos',400,2))}
@@ -1006,7 +1006,7 @@ function desenharConta(c){
     aprovado:`<div class="selo2" style="--c:#2ecc71"><div><b>Allowlist aprovada</b><p>O cargo ${esc(DISCORD.cargoAprovado)} já está no seu Discord. Conecte no servidor: você acorda na triagem do Entreposto.</p></div></div>`,
     pendente:`<div class="selo2" style="--c:#d4b866"><div><b>Ficha em análise</b><p>Enviada em ${data(f.em)}. A staff lê em até 72 horas, e o resultado aparece aqui e no Discord, com marcação para você.</p></div></div>`,
     reprovado:`<div class="selo2" style="--c:var(--ember)"><div><b>Ficha reprovada</b><p>${esc(f.motivo||'Sem motivo informado.')}</p><p>${f.pode?'Você já pode mandar uma nova ficha.':'Nova tentativa a partir de '+data(f.podeEm)+'.'}</p></div></div>`,
-    sem_ficha:`<div class="selo2" style="--c:var(--ac)"><div><b>Conta vinculada</b><p>Falta a sua ficha de allowlist. Preencha abaixo: leva uns 20 minutos e o rascunho fica salvo.</p></div></div>`,
+    sem_ficha:`<div class="selo2" style="--c:var(--ac)"><div><b>Conta vinculada</b><p>Falta a sua ficha de allowlist. Preencha abaixo: leva uns 15 minutos e o rascunho fica salvo.</p></div></div>`,
   }[f.estado]||'';
   const podeFicha=f.estado==='sem_ficha'||(f.estado==='reprovado'&&f.pode);
   el.innerHTML=`<div class="perfil"><img src="${avatar(u)}" alt="" width="88" height="88"><div><b>${esc(m.nick||u.global_name||u.username)}</b><span>@${esc(u.username)}${s.staff?' · staff':''}</span></div></div>
