@@ -538,6 +538,7 @@ fieldset{border:0;margin:0;padding:0}
 .decl small{display:block;color:var(--dim);font-size:13px}
 .decl p{margin:6px 0 0;color:var(--mut);font-size:14px}
 .ok{color:#2ecc71;font-weight:700}
+.nota-mc{font-style:normal;font-size:13px;font-weight:700;padding:3px 8px;background:var(--el);white-space:nowrap}
 .no{color:var(--ember);font-weight:700}
 @media(max-width:560px){.duas{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:900px){.pn{grid-template-columns:minmax(0,1fr)}}
@@ -884,9 +885,9 @@ async function atualizar(){
 const COMPETENCIAS=['Mecânica e bombas','Medicina de campo','Ervas e remédios','Leitura e escrita','Química e laboratório','Condução de comboio','Caça e rastreio','Conserva e cozinha','Pesca','Negociação','Armas e defesa','Construção','Rádio e eletrônica','Liderança comunitária','Furtividade'];
 const opc=(nome,lista,req=true)=>`<select id="f_${nome}" name="${nome}" ${req?'required':''}><option value="">Escolha…</option>${lista.map(v=>`<option>${esc(v)}</option>`).join('')}</select>`;
 const campo=(nome,rot,html,dica='')=>`<label class="cp" for="f_${nome}"><span>${rot}</span>${html}${dica?`<small>${dica}</small>`:''}</label>`;
-const txt=(nome,max,linhas=3,ph='')=>`<textarea id="f_${nome}" name="${nome}" maxlength="${max}" rows="${linhas}" placeholder="${esc(ph)}"></textarea>`;
+const txt=(nome,max,linhas=3,ph='')=>`<textarea id="f_${nome}" name="${nome}" rows="${linhas}" placeholder="${esc(ph)}"></textarea>`;
 const inp=(nome,tipo='text',extra='')=>`<input id="f_${nome}" name="${nome}" type="${tipo}" ${extra}>`;
-const PQ=window.RC_ALLOWLIST||{situacoesPorFicha:3,respostaMin:120,respostaMax:900,situacoes:[],lore:[]};
+const PQ=window.RC_ALLOWLIST||{situacoesPorFicha:3,situacoes:[],lore:[]};
 const SORTEIO='rc_ficha_sorteio';
 function sorteio(){ // as mesmas situações voltam se a pessoa recarregar a página
   let ids=null;try{ids=JSON.parse(localStorage.getItem(SORTEIO)||'null')}catch(e){}
@@ -902,29 +903,29 @@ function formFicha(){
   <fieldset data-e="0">
     ${campo('idadeJogador','Sua idade (jogador)',inp('idadeJogador','number','min="18" max="99" inputmode="numeric" required'),'É preciso ter 18 anos ou mais.')}
     ${campo('tempoRp','Há quanto tempo joga RP',opc('tempoRp',['Nunca joguei','Menos de 6 meses','6 meses a 2 anos','Mais de 2 anos']))}
-    ${campo('disponibilidade','Quando costuma jogar',inp('disponibilidade','text','maxlength="200" placeholder="Ex.: noites de semana e sábado à tarde"'))}
+    ${campo('disponibilidade','Quando costuma jogar',inp('disponibilidade','text','placeholder="Ex.: noites de semana e sábado à tarde"'))}
     <label class="cb"><input type="checkbox" id="f_leuRegras" name="leuRegras"> Li as regras de heavy RP e a lore do servidor.</label>
   </fieldset>
   <fieldset data-e="1" hidden>
-    <div class="duas">${campo('nome','Nome completo do personagem',inp('nome','text','maxlength="60" required'))}${campo('apelido','Apelido (opcional)',inp('apelido','text','maxlength="40"'))}</div>
+    <div class="duas">${campo('nome','Nome completo do personagem',inp('nome','text','required'))}${campo('apelido','Apelido (opcional)',inp('apelido','text',''))}</div>
     <div class="duas">${campo('idade','Idade do personagem',inp('idade','number','min="18" max="90" required'),'Personagens são adultos.')}${campo('cidade','Cidade onde vive',opc('cidade',['Paleto Bay','Grapeseed','Sandy Shores']))}</div>
     <div class="duas">${campo('afiliacao','Para que lado pende',opc('afiliacao',['Diretório','Resistência','Independente','Ainda não sabe']))}${campo('genesis','Relação com a Genesis',opc('genesis',['Colabora','Teme','Odeia','Indiferente','Desconfia, mas depende dela']))}</div>
-    ${campo('oficio','Ofício: o que sabe fazer e como se sustenta',inp('oficio','text','maxlength="80" required'))}
+    ${campo('oficio','Ofício: o que sabe fazer e como se sustenta',inp('oficio','text','required'))}
     <div class="cp"><span>Três competências</span><div class="comp" id="comp">${COMPETENCIAS.map((c,i)=>`<label><input type="checkbox" name="competencias" value="${esc(c)}" id="f_comp${i}"> ${esc(c)}</label>`).join('')}</div><small id="compN">Escolha exatamente 3.</small></div>
     ${campo('aparencia','Aparência',txt('aparencia',600,3,'De 3 a 5 linhas: rosto, roupa, marcas, jeito de andar.'))}
   </fieldset>
   <fieldset data-e="2" hidden>
-    ${campo('historia','História (um parágrafo)',txt('historia',1500,6,'Em um parágrafo: de onde veio, o que perdeu e como sobreviveu à Névoa e à Genesis.'),'<span id="contaPal">0</span> palavras (mínimo 40).')}
+    ${campo('historia','História (um parágrafo)',txt('historia',1500,6,'Em um parágrafo: de onde veio, o que perdeu e como sobreviveu à Névoa e à Genesis.'),'<span id="contaPal">0</span> palavras.')}
     ${campo('motivacao','O que move o personagem hoje',txt('motivacao',400,2))}
-    <div class="duas">${campo('medo','Medo',inp('medo','text','maxlength="200"'))}${campo('defeito','Defeito marcante',inp('defeito','text','maxlength="200"'))}</div>
+    <div class="duas">${campo('medo','Medo',inp('medo','text',''))}${campo('defeito','Defeito marcante',inp('defeito','text',''))}</div>
     ${campo('vinculos','Vínculos: duas pessoas, lugares ou dívidas que importam',txt('vinculos',400,2))}
     ${campo('segredo','Segredo (só a staff vê)',txt('segredo',500,2))}
-    ${campo('limites','Seus limites: temas que você não quer em cena',inp('limites','text','maxlength="300"'))}
+    ${campo('limites','Seus limites: temas que você não quer em cena',inp('limites','text',''))}
     ${campo('aceitaCk','Aceita morte do personagem em cena justificada?',`<select id="f_aceitaCk" name="aceitaCk"><option value="não">Não</option><option value="sim">Sim</option></select>`,'Veja a regra de morte do personagem.')}
   </fieldset>
   <fieldset data-e="3" hidden>
-    <p class="nota">Três situações sorteadas para você. Responda como o personagem agiria, passo a passo, e feche com uma linha fora do personagem explicando o porquê. Mínimo de ${PQ.respostaMin} caracteres em cada.</p>
-    ${sorteio().map((q,i)=>`<div class="sit"><h4>${i+1}. ${esc(q.titulo)}</h4><p>${esc(q.texto)}</p><label class="cp" for="f_sit_${q.id}"><span class="sr">Sua resposta</span><textarea id="f_sit_${q.id}" name="sit_${q.id}" data-sit="${q.id}" maxlength="${PQ.respostaMax}" rows="6"></textarea><small><span data-conta="${q.id}">0</span> de ${PQ.respostaMax} caracteres</small></label></div>`).join('')}
+    <p class="nota">Três situações sorteadas para você. Responda como o personagem agiria, passo a passo, e feche com uma linha fora do personagem explicando o porquê.</p>
+    ${sorteio().map((q,i)=>`<div class="sit"><h4>${i+1}. ${esc(q.titulo)}</h4><p>${esc(q.texto)}</p><label class="cp" for="f_sit_${q.id}"><span class="sr">Sua resposta</span><textarea id="f_sit_${q.id}" name="sit_${q.id}" data-sit="${q.id}" rows="6"></textarea></label></div>`).join('')}
   </fieldset>
   <fieldset data-e="4" hidden>
     <p class="nota">Duas perguntas para ver se você leu a lore. Escolha uma resposta em cada.</p>
@@ -946,7 +947,7 @@ function lerForm(){
 function montarForm(){
   const f=$('formFicha');let etapa=0;
   try{const r=JSON.parse(localStorage.getItem(RASCUNHO)||'null');if(r)for(const el of f.elements){if(!el.name||r[el.name]==null)continue;if(el.type==='radio')el.checked=String(r[el.name])===el.value;else if(el.type==='checkbox')el.checked=el.name==='competencias'?r.competencias?.includes(el.value):!!r[el.name];else el.value=r[el.name]}}catch(e){}
-  const conta=()=>{$('contaPal').textContent=(f.historia.value.trim().split(/\s+/).filter(Boolean).length);const n=[...f.querySelectorAll('[name=competencias]:checked')].length;$('compN').textContent=n===3?'3 escolhidas.':`Escolha exatamente 3 (marcadas: ${n}).`;f.querySelectorAll('[name=competencias]').forEach(c=>{c.disabled=!c.checked&&n>=3});f.querySelectorAll('[data-sit]').forEach(t=>{const c=f.querySelector(`[data-conta="${t.dataset.sit}"]`);if(c){c.textContent=t.value.length;c.parentElement.classList.toggle('falta',t.value.length<PQ.respostaMin)}})};
+  const conta=()=>{$('contaPal').textContent=(f.historia.value.trim().split(/\s+/).filter(Boolean).length);const n=[...f.querySelectorAll('[name=competencias]:checked')].length;$('compN').textContent=n===3?'3 escolhidas.':`Escolha exatamente 3 (marcadas: ${n}).`;f.querySelectorAll('[name=competencias]').forEach(c=>{c.disabled=!c.checked&&n>=3})};
   const ir=n=>{etapa=n;f.querySelectorAll('fieldset').forEach(fs=>fs.hidden=+fs.dataset.e!==n);$('etapas').querySelectorAll('button').forEach(b=>b.toggleAttribute('aria-current',+b.dataset.e===n));$('fVoltar').style.visibility=n?'visible':'hidden';$('fAvancar').querySelector('span').textContent=n===4?'Enviar ficha':'Continuar';$('fEstado').textContent='';f.scrollIntoView({block:'start'})};
   f.addEventListener('input',()=>{conta();try{localStorage.setItem(RASCUNHO,JSON.stringify(lerForm()))}catch(e){}});
   $('etapas').addEventListener('click',e=>{const b=e.target.closest('button');if(b)ir(+b.dataset.e)});
@@ -967,12 +968,12 @@ async function desenharStaff(el){
     const {fichas}=await chamar('/fichas',{token:sessao.token});
     const aba=document.querySelector('.abasP [data-a=staff]');if(aba)aba.textContent=`Fichas pendentes (${fichas.length})`;
     if(!fichas.length){el.innerHTML='<p>Nenhuma ficha esperando avaliação.</p>';return}
-    el.innerHTML=fichas.map((f,i)=>{const d=f.dados;return `<details class="fichaS"><summary><img src="${avatar(f.user)}" alt="" width="32" height="32"><span><b>${esc(d.nome)}</b> · ${esc(f.user.global_name||f.user.username)} · ${esc(d.cidade)} · lore ${d.loreAcertos??0}/${(d.lore||[]).length}</span><small>${data(f.criadoEm)}</small></summary>
+    el.innerHTML=fichas.map((f,i)=>{const d=f.dados;return `<details class="fichaS"><summary><img src="${avatar(f.user)}" alt="" width="32" height="32"><span><b>${esc(d.nome)}</b> · ${esc(f.user.global_name||f.user.username)} · ${esc(d.cidade)} </span><em class="nota-mc ${(d.loreAcertos??0)===(d.lore||[]).length?'ok':'no'}">Múltipla escolha: ${d.loreAcertos??0}/${(d.lore||[]).length}</em><small>${data(f.criadoEm)}</small></summary>
       <div class="c"><div class="dados">${[['Jogador',`${d.idadeJogador} anos · ${d.tempoRp}`],['Personagem',`${d.idade} anos · ${d.afiliacao}`],['Genesis',d.genesis],['Ofício',d.oficio],['Competências',d.competencias.join(', ')],['Aceita CK',d.aceitaCk]].map(([k,v])=>`<div><small>${k}</small><b>${esc(v)}</b></div>`).join('')}</div>
       ${[['Aparência',d.aparencia],['História',d.historia],['Motivação',d.motivacao],['Medo / defeito',d.medo+' / '+d.defeito],['Vínculos',d.vinculos],['Segredo',d.segredo],['Limites',d.limites],].map(([k,v])=>`<h4>${k}</h4><p class="pre">${esc(v||'—')}</p>`).join('')}
       ${(d.situacoes||[]).map((x,j)=>`<div class="sit"><h4>Situação ${j+1}: ${esc(x.titulo)}</h4><p class="nota">${esc(x.texto)}</p><p class="pre">${esc(x.resposta)}</p><p class="crit"><b>O que avaliar:</b> ${esc(x.criterio)}</p></div>`).join('')}
-      <h4>Lore: ${d.loreAcertos??0} de ${(d.lore||[]).length} certas</h4>${(d.lore||[]).map(x=>`<p class="pre"><b style="color:${x.certa?'#2ecc71':'var(--ember)'}">${x.certa?'Certa':'Errada'}</b> · ${esc(x.texto)}<br>${esc(x.escolhida)}</p>`).join('')}
-      <label class="cp" for="mot${i}"><span>Recado ou motivo (obrigatório para reprovar)</span><textarea id="mot${i}" rows="3" maxlength="800"></textarea></label>
+      <h4>Múltipla escolha: ${d.loreAcertos??0} de ${(d.lore||[]).length} certas</h4>${(d.lore||[]).map(x=>`<p class="pre"><b style="color:${x.certa?'#2ecc71':'var(--ember)'}">${x.certa?'Certa':'Errada'}</b> · ${esc(x.texto)}<br>${esc(x.escolhida)}</p>`).join('')}
+      <label class="cp" for="mot${i}"><span>Recado ou motivo (obrigatório para reprovar)</span><textarea id="mot${i}" rows="3"></textarea></label>
       <div class="acoes2"><button class="ch pri" type="button" data-dec="1" data-id="${esc(f.user.id)}" data-i="${i}"><span>Aprovar e dar o cargo</span></button><button class="ch ver" type="button" data-dec="0" data-id="${esc(f.user.id)}" data-i="${i}"><span>Reprovar</span></button></div><div class="estado" id="est${i}"></div></div></details>`}).join('');
     el.onclick=async e=>{const b=e.target.closest('button[data-dec]');if(!b)return;const i=b.dataset.i,est=$('est'+i);est.className='estado';est.textContent='Salvando…';
       try{await chamar(`/fichas/${b.dataset.id}/decisao`,{metodo:'POST',corpo:{aprovar:b.dataset.dec==='1',motivo:$('mot'+i).value},token:sessao.token});est.textContent='Feito. O resultado foi publicado no Discord.';b.closest('details').style.opacity=.5;b.parentElement.remove()}
@@ -985,7 +986,7 @@ async function desenharDecisoes(el){
   try{
     const {fichas}=await chamar('/fichas/decididas',{token:sessao.token});
     if(!fichas.length){el.innerHTML='<p>Nenhuma decisão nos últimos 60 dias.</p>';return}
-    el.innerHTML=`<div class="dec">${fichas.map(f=>`<div class="decl"><img src="${avatar(f.user)}" alt="" width="32" height="32"><div><b>${esc(f.nome)}</b> · ${esc(f.user.global_name||f.user.username)} · ${esc(f.cidade||'')}<small>${f.estado==='aprovado'?'<span class="ok">Aprovada</span>':'<span class="no">Reprovada</span>'} por ${esc(f.avaliador?.username||'?')} em ${data(f.decididoEm)} · lore ${f.loreAcertos??0}/${f.loreTotal||0}</small>${f.motivo?`<p>${esc(f.motivo)}</p>`:''}</div></div>`).join('')}</div>`;
+    el.innerHTML=`<div class="dec">${fichas.map(f=>`<div class="decl"><img src="${avatar(f.user)}" alt="" width="32" height="32"><div><b>${esc(f.nome)}</b> · ${esc(f.user.global_name||f.user.username)} · ${esc(f.cidade||'')}<small>${f.estado==='aprovado'?'<span class="ok">Aprovada</span>':'<span class="no">Reprovada</span>'} por ${esc(f.avaliador?.username||'?')} em ${data(f.decididoEm)} · múltipla escolha ${f.loreAcertos??0}/${f.loreTotal||0}</small>${f.motivo?`<p>${esc(f.motivo)}</p>`:''}</div></div>`).join('')}</div>`;
   }catch(e){el.innerHTML=`<p class="estado erro">${esc(e.message)}</p>`}
 }
 function desenharConta(c){

@@ -1,8 +1,6 @@
 // Gerado por tools/site/gerar-perguntas.mjs. Não edite aqui: edite tools/site/worker/perguntas.js.
 window.RC_ALLOWLIST = {
  "situacoesPorFicha": 3,
- "respostaMin": 120,
- "respostaMax": 900,
  "situacoes": [
   {
    "id": "filtro",
