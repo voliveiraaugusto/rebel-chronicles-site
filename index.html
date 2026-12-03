@@ -82,7 +82,7 @@ h1,h2,h3{font-family:Cinzel,Georgia,serif;font-weight:700;margin:0;line-height:1
     </div>
   </nav>
 </header>
-<div class="gaveta" id="gaveta"><a href="#inicio">Início</a><a href="#lore">Lore</a><a href="#sistemas">Sistemas</a><a href="#allowlist">Allowlist</a><a href="#regras">Regras</a><a href="#atualizacoes">Atualizações</a><a href="#painel">Meu painel</a><a href="https://discord.gg/8ru8XNbaAx">Discord</a></div>
+<div class="gaveta" id="gaveta"><a href="#inicio">Início</a><a href="#lore">Lore</a><a href="#sistemas">Sistemas</a><a href="#allowlist">Allowlist</a><a href="#regras">Regras</a><a href="#atualizacoes">Atualizações</a><a href="#painel">Meu painel</a><a href="#painel" class="so-staff" data-staff hidden>Fichas da staff</a><a href="https://discord.gg/8ru8XNbaAx">Discord</a></div>
 <div class="espaco"></div>
 
 <main id="pg-inicio" class="pg">
@@ -532,6 +532,13 @@ fieldset{border:0;margin:0;padding:0}
 .op input{margin-top:4px;width:18px;height:18px;accent-color:var(--ac);flex:none}
 .op:has(input:checked){outline:1px solid var(--ac)}
 .crit{font-size:14px;color:var(--dim);margin:10px 0 0}
+.dec{display:grid;gap:8px;margin-top:10px}
+.decl{display:flex;gap:12px;align-items:flex-start;background:var(--card);padding:12px 14px;clip-path:var(--clip)}
+.decl img{border-radius:50%;flex:none}
+.decl small{display:block;color:var(--dim);font-size:13px}
+.decl p{margin:6px 0 0;color:var(--mut);font-size:14px}
+.ok{color:#2ecc71;font-weight:700}
+.no{color:var(--ember);font-weight:700}
 @media(max-width:560px){.duas{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:900px){.pn{grid-template-columns:minmax(0,1fr)}}
 .pn.logado{grid-template-columns:minmax(0,1fr);max-width:980px}
@@ -594,6 +601,7 @@ function rota(){
 }
 addEventListener('hashchange',rota);
 
+document.addEventListener('click',e=>{if(e.target.closest('[data-staff]')){abaPainel='staff';setTimeout(()=>desenharConta(),50)}});
 $('menuBtn').addEventListener('click',()=>{const g=$('gaveta');g.classList.toggle('aberta');$('menuBtn').setAttribute('aria-expanded',g.classList.contains('aberta'))});
 
 /* texto que acende com a rolagem */
@@ -819,12 +827,23 @@ const data=ms=>ms?new Date(ms).toLocaleDateString('pt-BR',{day:'numeric',month:'
 const avatar=u=>u.avatar?`https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.png?size=128`:`https://cdn.discordapp.com/embed/avatars/${(BigInt(u.id)>>22n)%6n}.png`;
 let sessao=null,abaPainel='minha';
 
+function urlLogin(prompt){
+  const st=Math.random().toString(36).slice(2)+Date.now().toString(36);
+  try{localStorage.setItem('rc_estado',st);if(prompt==='consent')sessionStorage.setItem('rc_consent','1')}catch(e){}
+  return new URLSearchParams({client_id:DISCORD.clientId,response_type:'code',redirect_uri:DISCORD.site,scope:'identify',state:st,prompt}).toString();
+}
+// Abre primeiro no app do Discord (Windows/Mac/Linux). Se o app não abrir em 1,5 s, segue pelo navegador.
 function entrar(){
   if(!noSiteOficial()){location.href=DISCORD.site+'#painel';return}
-  const st=Math.random().toString(36).slice(2)+Date.now().toString(36);
-  try{sessionStorage.setItem('rc_estado',st)}catch(e){}
-  const q=new URLSearchParams({client_id:DISCORD.clientId,response_type:'code',redirect_uri:DISCORD.site,scope:'identify',state:st,prompt:'none'});
-  location.href='https://discord.com/oauth2/authorize?'+q;
+  const q=urlLogin('consent');
+  const web='https://discord.com/oauth2/authorize?'+q;
+  let saiu=false;
+  const marcar=()=>{saiu=true};
+  addEventListener('blur',marcar,{once:true});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)saiu=true},{once:true});
+  const est=$('painelConta').querySelector('.estado');if(est)est.innerHTML='Abrindo o app do Discord… Autorize lá e o navegador volta sozinho para o site. <a href="'+web+'">Prefere entrar pelo navegador?</a>';
+  location.href='discord://-/oauth2/authorize?'+q;
+  setTimeout(()=>{if(!saiu)location.href=web},1500);
 }
 async function chamar(caminho,{metodo='GET',corpo,token}={}){
   const r=await fetch(DISCORD.worker.replace(/\/$/,'')+caminho,{method:metodo,headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:corpo?JSON.stringify(corpo):undefined});
@@ -840,21 +859,20 @@ function aplicar(d,token,expiresIn){
 async function lerRetorno(){
   const q=new URLSearchParams(location.search);
   if(!q.has('code')&&!q.has('error'))return false;
-  let st=null;try{st=sessionStorage.getItem('rc_estado');sessionStorage.removeItem('rc_estado')}catch(e){}
+  let st=null;try{st=localStorage.getItem('rc_estado');localStorage.removeItem('rc_estado')}catch(e){}
   history.replaceState(null,'',location.pathname+'#painel');rota();
   if(q.get('error')){
     let ja=false;try{ja=sessionStorage.getItem('rc_consent')==='1';sessionStorage.removeItem('rc_consent')}catch(e){}
     if(q.get('error')!=='access_denied'&&!ja){consentir(st);return true}
     desenharConta({erro:q.get('error')==='access_denied'?'Você cancelou o login no Discord.':'O Discord recusou o login.'});return true}
-  if(!st||q.get('state')!==st){desenharConta({erro:'O login expirou ou veio de outra aba. Clique em entrar de novo.'});return true}
+  if(st&&q.get('state')!==st){desenharConta({erro:'O login expirou ou veio de outra aba. Clique em entrar de novo.'});return true}
   desenharConta({carregando:true});
   try{const d=await chamar('/auth',{metodo:'POST',corpo:{code:q.get('code')}});aplicar(d,d.token,d.expires_in)}
   catch(e){if(e.dados&&e.dados.fora)desenharConta({fora:true,user:e.dados.user});else desenharConta({erro:e.message})}
   return true;
 }
 function consentir(){ // primeira vez: o Discord precisa mostrar a tela de autorização
-  const st=Math.random().toString(36).slice(2);try{sessionStorage.setItem('rc_estado',st);sessionStorage.setItem('rc_consent','1')}catch(e){}
-  location.href='https://discord.com/oauth2/authorize?'+new URLSearchParams({client_id:DISCORD.clientId,response_type:'code',redirect_uri:DISCORD.site,scope:'identify',state:st,prompt:'consent'});
+  location.href='https://discord.com/oauth2/authorize?'+urlLogin('consent');
 }
 async function atualizar(){
   const c=lerConta();if(!c||!DISCORD.worker)return;
@@ -947,6 +965,7 @@ async function desenharStaff(el){
   el.innerHTML='<p>Carregando fichas…</p>';
   try{
     const {fichas}=await chamar('/fichas',{token:sessao.token});
+    const aba=document.querySelector('.abasP [data-a=staff]');if(aba)aba.textContent=`Fichas pendentes (${fichas.length})`;
     if(!fichas.length){el.innerHTML='<p>Nenhuma ficha esperando avaliação.</p>';return}
     el.innerHTML=fichas.map((f,i)=>{const d=f.dados;return `<details class="fichaS"><summary><img src="${avatar(f.user)}" alt="" width="32" height="32"><span><b>${esc(d.nome)}</b> · ${esc(f.user.global_name||f.user.username)} · ${esc(d.cidade)} · lore ${d.loreAcertos??0}/${(d.lore||[]).length}</span><small>${data(f.criadoEm)}</small></summary>
       <div class="c"><div class="dados">${[['Jogador',`${d.idadeJogador} anos · ${d.tempoRp}`],['Personagem',`${d.idade} anos · ${d.afiliacao}`],['Genesis',d.genesis],['Ofício',d.oficio],['Competências',d.competencias.join(', ')],['Aceita CK',d.aceitaCk]].map(([k,v])=>`<div><small>${k}</small><b>${esc(v)}</b></div>`).join('')}</div>
@@ -961,6 +980,14 @@ async function desenharStaff(el){
   }catch(e){el.innerHTML=`<p class="estado erro">${esc(e.message)}</p>`}
 }
 
+async function desenharDecisoes(el){
+  el.innerHTML='<p>Carregando decisões…</p>';
+  try{
+    const {fichas}=await chamar('/fichas/decididas',{token:sessao.token});
+    if(!fichas.length){el.innerHTML='<p>Nenhuma decisão nos últimos 60 dias.</p>';return}
+    el.innerHTML=`<div class="dec">${fichas.map(f=>`<div class="decl"><img src="${avatar(f.user)}" alt="" width="32" height="32"><div><b>${esc(f.nome)}</b> · ${esc(f.user.global_name||f.user.username)} · ${esc(f.cidade||'')}<small>${f.estado==='aprovado'?'<span class="ok">Aprovada</span>':'<span class="no">Reprovada</span>'} por ${esc(f.avaliador?.username||'?')} em ${data(f.decididoEm)} · lore ${f.loreAcertos??0}/${f.loreTotal||0}</small>${f.motivo?`<p>${esc(f.motivo)}</p>`:''}</div></div>`).join('')}</div>`;
+  }catch(e){el.innerHTML=`<p class="estado erro">${esc(e.message)}</p>`}
+}
 function desenharConta(c){
   const el=$('painelConta');
   document.querySelector('.pn').classList.remove('logado');
@@ -983,19 +1010,21 @@ function desenharConta(c){
   }[f.estado]||'';
   const podeFicha=f.estado==='sem_ficha'||(f.estado==='reprovado'&&f.pode);
   el.innerHTML=`<div class="perfil"><img src="${avatar(u)}" alt="" width="88" height="88"><div><b>${esc(m.nick||u.global_name||u.username)}</b><span>@${esc(u.username)}${s.staff?' · staff':''}</span></div></div>
-   ${s.staff?`<div class="abasP" role="tablist"><button type="button" role="tab" data-a="minha" aria-selected="${abaPainel==='minha'}">Minha conta</button><button type="button" role="tab" data-a="staff" aria-selected="${abaPainel==='staff'}">Fichas pendentes</button></div>`:''}
-   <div id="painelMinha" ${abaPainel==='staff'&&s.staff?'hidden':''}>
+   ${s.staff?`<div class="abasP" role="tablist"><button type="button" role="tab" data-a="minha" aria-selected="${abaPainel==='minha'}">Minha conta</button><button type="button" role="tab" data-a="staff" aria-selected="${abaPainel==='staff'}">Fichas pendentes</button><button type="button" role="tab" data-a="decisoes" aria-selected="${abaPainel==='decisoes'}">Decisões</button></div>`:''}
+   <div id="painelMinha" ${abaPainel!=='minha'&&s.staff?'hidden':''}>
     <div class="dados"><div><small>No Discord do Rebel desde</small><b>${data(m.joined_at&&Date.parse(m.joined_at))}</b></div><div><small>ID do Discord</small><b>${esc(u.id)}</b></div></div>
     ${selo}${s.cargos&&s.cargos.length?`<div class="cargos">${s.cargos.map(n=>`<span>${esc(n)}</span>`).join('')}</div>`:''}
     ${podeFicha?`<h3 style="margin:26px 0 6px">Ficha de allowlist</h3>${formFicha()}`:''}
     <div class="acoes2"><button class="ch" type="button" id="btnCopiar"><span>Copiar meu ID</span></button><button class="ch ver" type="button" id="btnSair"><span>Desvincular</span></button></div><div class="estado" id="estadoConta"></div>
    </div>
-   <div id="painelStaff" ${abaPainel==='staff'&&s.staff?'':'hidden'}></div>`;
+   <div id="painelStaff" ${abaPainel!=='minha'&&s.staff?'':'hidden'}></div>`;
   if(podeFicha)montarForm();
   $('btnSair').onclick=()=>{esquecer();sessao=null;desenharConta();botaoTopo()};
   $('btnCopiar').onclick=async()=>{try{await navigator.clipboard.writeText(u.id);$('estadoConta').textContent='ID copiado.'}catch(e){$('estadoConta').textContent='Copie à mão: '+u.id}};
-  el.querySelector('.abasP')?.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;abaPainel=b.dataset.a;desenharConta();if(abaPainel==='staff')desenharStaff($('painelStaff'))});
-  if(abaPainel==='staff'&&s.staff)desenharStaff($('painelStaff'));
+  el.querySelector('.abasP')?.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;abaPainel=b.dataset.a;desenharConta()});
+  if(s.staff&&abaPainel==='staff')desenharStaff($('painelStaff'));
+  if(s.staff&&abaPainel==='decisoes')desenharDecisoes($('painelStaff'));
+  document.querySelectorAll('.so-staff').forEach(x=>x.hidden=!s.staff);
 }
 function botaoTopo(){
   const c=sessao||lerConta(),b=$('btnConta');
