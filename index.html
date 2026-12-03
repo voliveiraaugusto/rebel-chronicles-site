@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rebel Chronicles</title>
+<link rel="icon" href="icone.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE site de servidor de RP no molde do Prodigy: grande, escuro, cinematográfico
+   IDEA o letreiro de pedra do logo e o brilho do eclipse, em painéis de cantos chanfrados
+   PICTURE a arte do eclipse sobre o Norte, em tela cheia, com cards recortados da mesma arte
+   COLOUR fundo #0f1418, cartões #0b0f13, ciano do eclipse #7fe3d8, brasa #e0442f, pedra #e8dfcf
+   TYPE Cinzel (letreiro do logo) + Inter
+   LAYOUT cabeçalho fixo, hero centralizado, faixas centralizadas separadas por curvas, rodapé em colunas */
+:root{color-scheme:dark;--bg:#0f1418;--card:#0b0f13;--el:#141b20;--line:#26343a;--ink:#fff;--mut:#a7b3b4;--dim:#6f7d80;--ac:#7fe3d8;--ember:#e0442f;--stone:#e8dfcf;--clip:polygon(0 9px,9px 0,calc(100% - 9px) 0,100% 9px,100% calc(100% - 9px),calc(100% - 9px) 100%,9px 100%,0 calc(100% - 9px))}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:96px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+a{color:inherit}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;font-weight:700;margin:0;line-height:1.1;text-wrap:balance}
+.box{max-width:1320px;margin:0 auto;padding:0 clamp(16px,4vw,48px)}
+.grad{background:linear-gradient(90deg,var(--ac),#d9fff9 50%,var(--ember));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sec{padding:clamp(64px,8vw,112px) 0}
+.alt{background:var(--card)}
+.tit{text-align:center;font-size:clamp(32px,4.5vw,48px);letter-spacing:-.02em}
+.sub{text-align:center;color:var(--mut);max-width:580px;margin:16px auto 0}
+.ch{display:inline-flex;clip-path:var(--clip);background:var(--edge,#3c5257);padding:1px;text-decoration:none;cursor:pointer;border:0;font:inherit;color:inherit}
+.ch>span{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;clip-path:var(--clip);background:var(--fill,#121a1f);padding:14px 26px;font-family:Cinzel,serif;font-weight:700;font-size:15px;color:#fff;white-space:nowrap;transition:background .2s,color .2s}
+.ch:hover>span{color:var(--ac)}
+.ch.pri{--edge:var(--ac);--fill:#173a39}
+.ch.ver{--edge:var(--ember);--fill:#3a1410}
+.ch:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
+.curva{display:block;width:100%;height:80px;color:var(--card)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.topo{position:fixed;inset:0 0 auto;z-index:50;background:#0f1418f2;backdrop-filter:blur(8px);border-bottom:1px solid #1d282d}
+.topo nav{max-width:1440px;margin:0 auto;padding:0 clamp(16px,4vw,48px);height:92px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.topo .marca img{height:62px;width:auto}
+.topo .dir{display:flex;align-items:center;gap:22px}
+.topo ul{display:flex;gap:30px;list-style:none;margin:0 10px 0 0;padding:0}
+.topo ul a{position:relative;display:block;padding:6px 0;text-decoration:none;font-family:Cinzel,serif;font-weight:700;font-size:15px;color:var(--mut)}
+.topo ul a:hover,.topo ul a.on{color:#fff}
+.topo ul a.on::after{content:"";position:absolute;left:50%;top:100%;width:8px;height:8px;background:var(--ac);transform:translate(-50%,2px) rotate(45deg)}
+.topo .ico{display:inline-flex;align-items:center;gap:6px;color:var(--mut);text-decoration:none;font-family:Cinzel,serif;font-weight:700;font-size:14px}
+.topo .ico:hover{color:var(--ac)}
+.topo .ico svg{width:22px;height:22px}
+.topo .conta{width:40px;height:40px;justify-content:center;border:1px solid var(--line);border-radius:50%}
+.topo .conta img{display:block}
+.menu{display:none;flex-direction:column;gap:5px;background:none;border:0;padding:10px;cursor:pointer}
+.menu i{width:24px;height:2px;background:#fff;display:block}
+.gaveta{display:none;position:fixed;inset:92px 0 auto;z-index:49;background:#0b0f13;border-bottom:1px solid var(--line);padding:12px clamp(16px,4vw,48px) 24px}
+.gaveta a{display:block;padding:14px 0;border-bottom:1px solid var(--line);text-decoration:none;font-family:Cinzel,serif;font-weight:700;font-size:18px}
+.gaveta.aberta{display:block}
+.espaco{height:92px}
+@media(max-width:1180px){.topo ul,.topo .esc{display:none}.menu{display:flex}}
+@media(max-width:560px){.topo nav,.espaco{height:72px}.gaveta{top:72px}.topo .marca img{height:48px}.topo .cta{display:none}}
+</style>
+<header class="topo">
+  <nav aria-label="Principal">
+    <a class="marca" href="#inicio" aria-label="Rebel Chronicles, início"><img src="logo.webp" alt="Rebel Chronicles" width="640" height="640"></a>
+    <div class="dir">
+      <ul id="menuLinks">
+        <li><a href="#inicio" data-p="inicio">Início</a></li>
+        <li><a href="#lore" data-p="lore">Lore</a></li>
+        <li><a href="#sistemas" data-p="sistemas">Sistemas</a></li>
+        <li><a href="#allowlist" data-p="allowlist">Allowlist</a></li>
+        <li><a href="#regras" data-p="regras">Regras</a></li>
+      </ul>
+      <a class="ico esc" href="#atualizacoes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4zM8 9h8M8 13h8M8 17h5"/></svg>Atualizações</a>
+      <a class="ico" href="https://discord.gg/8ru8XNbaAx" aria-label="Discord"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.6 5.3A16.6 16.6 0 0 0 15.5 4l-.5 1a15 15 0 0 0-6 0L8.5 4a16.6 16.6 0 0 0-4.1 1.3C1.8 9.2 1.1 13 1.5 16.8A16.7 16.7 0 0 0 6.6 19.4l1.1-1.7a10.8 10.8 0 0 1-1.7-.8l.4-.3a11.9 11.9 0 0 0 11.2 0l.4.3a10.8 10.8 0 0 1-1.7.8l1.1 1.7a16.7 16.7 0 0 0 5.1-2.6c.5-4.4-.8-8.2-2.9-11.5zM8.8 14.6c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2zm6.4 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2z"/></svg></a>
+      <a class="ico conta" id="btnConta" href="#painel" aria-label="Entrar no painel"></a>
+      <a class="ch pri cta" href="#allowlist"><span>Entrar no Rebel</span></a>
+      <button class="menu" id="menuBtn" type="button" aria-label="Abrir menu" aria-expanded="false"><i></i><i></i><i></i></button>
+    </div>
+  </nav>
+</header>
+<div class="gaveta" id="gaveta"><a href="#inicio">Início</a><a href="#lore">Lore</a><a href="#sistemas">Sistemas</a><a href="#allowlist">Allowlist</a><a href="#regras">Regras</a><a href="#atualizacoes">Atualizações</a><a href="#painel">Meu painel</a><a href="https://discord.gg/8ru8XNbaAx">Discord</a></div>
+<div class="espaco"></div>
+
+<main id="pg-inicio" class="pg">
+
+<style>
+.hero{position:relative;min-height:calc(100svh - 92px);display:flex;align-items:center;justify-content:center;overflow:hidden;padding:32px 0 96px;isolation:isolate}
+.hero .fundo{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:center 30%}
+.vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 45%,#0f141866,#0f1418cc 70%),linear-gradient(180deg,#0f141822,#0f1418 98%)}
+.hero .meio{max-width:1100px;padding:0 clamp(16px,4vw,48px);display:flex;flex-direction:column;align-items:center;gap:28px;text-align:center}
+.anuncio{display:flex;align-items:center;gap:18px;padding:14px 18px;background:#0b0f13e6;border:1px solid var(--line);clip-path:var(--clip);text-align:left;max-width:780px}
+.anuncio .selo{display:flex;align-items:center;gap:10px;flex:none}
+.anuncio .selo img{width:44px;height:44px}
+.anuncio .selo b{font-family:Cinzel,serif;color:var(--ember);font-size:18px}
+.anuncio .div{width:1px;align-self:stretch;background:var(--line)}
+.anuncio p{margin:0;font-size:14px;color:var(--mut)}
+.anuncio p strong{display:block;color:#fff;font-size:15px}
+.anuncio .acs{display:flex;gap:8px;flex:none}
+.anuncio .acs a{font-size:13px;font-weight:700;text-decoration:none;padding:8px 12px;border:1px solid var(--line);color:#fff}
+.anuncio .acs a:first-child{background:var(--ember);border-color:var(--ember)}
+.hero h1{font-size:clamp(40px,6.5vw,86px);letter-spacing:-.03em;line-height:1}
+.hero h1 span{display:block}
+.brilho{background:linear-gradient(90deg,var(--ac) 0%,#f2fffd 40%,var(--ac) 60%,var(--ember) 100%);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:brilho 6s linear infinite}
+@keyframes brilho{to{background-position:200% center}}
+.hero p.lead{max-width:800px;margin:0;font-size:clamp(15px,1.8vw,19px);color:#ffffffbf}
+.hero .bts{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
+.destaque{display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:20px}
+.destaque small{font-family:Cinzel,serif;font-weight:700;color:var(--dim);font-size:12px}
+.destaque .row{display:flex;gap:16px}
+.mini{position:relative;width:320px;aspect-ratio:16/9;clip-path:var(--clip);background:var(--line);padding:1px;text-decoration:none}
+.mini div{position:relative;height:100%;clip-path:var(--clip);background:center/cover;display:flex;align-items:flex-end;padding:12px 14px;overflow:hidden}
+.mini div::before{z-index:1}
+.mini div::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,#000c)}
+.mini b{position:relative;z-index:2;font-size:14px;text-align:left}
+.mini em{position:absolute;top:10px;left:10px;font-style:normal;font-size:12px;font-weight:700;background:var(--ember);padding:2px 8px;z-index:2}
+@media(max-width:860px){.anuncio{flex-wrap:wrap}.anuncio .div{display:none}.destaque{display:none}}
+</style>
+<section class="hero">
+  <video class="fundo" autoplay muted loop playsinline poster="hero.jpg" src="v/hero.mp4" aria-hidden="true"></video>
+  <div class="meio">
+    <aside class="anuncio">
+      <div class="selo"><img src="logo.webp" alt=""><b>T1</b></div>
+      <span class="div"></span>
+      <p><strong>Rebel Chronicles anuncia a Temporada 1: A Névoa</strong>O Sul está aberto. Entre por sua conta e risco, com máscara de gás e filtro na mochila.</p>
+      <div class="acs"><a href="#allowlist">Fazer allowlist</a><a href="#lore">Ler a lore</a></div>
+    </aside>
+    <h1><span>Entre no mundo que</span><span class="brilho">a Genesis tentou apagar</span></h1>
+    <p class="lead">A Temporada 1 começa com você. Um Norte reconstruído do zero, três cidades governadas por Chanceleres, um Sul tomado pela Névoa e sistemas que criam as histórias verdadeiras, sem roteiro, que fazem o melhor heavy RP.</p>
+    <div class="bts">
+      <a class="ch" href="#lore"><span>Ver a lore</span></a>
+      <a class="ch pri" href="#allowlist"><span>Fazer allowlist</span></a>
+      <a class="ch" href="#regras"><span>Ver as regras</span></a>
+      <a class="ch" href="#atualizacoes"><span>Atualizações</span></a>
+    </div>
+    <div class="destaque">
+      <small>Em destaque</small>
+      <div class="row">
+        <a class="mini" href="#lore"><div style="background-image:url(f-montanha.jpg)"><video class="vid" autoplay muted loop playsinline poster="f-montanha.jpg" src="v/montanha.mp4" aria-hidden="true"></video><em>Temporada 1</em><b>A Névoa toma o Sul</b></div></a>
+        <a class="mini" href="#allowlist"><div style="background-image:url(f-cidade.jpg)"><video class="vid" autoplay muted loop playsinline poster="f-cidade.jpg" src="v/cidade.mp4" aria-hidden="true"></video><em>Aberta</em><b>Allowlist da Temporada 1</b></div></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.revela{min-height:50vh;display:flex;align-items:center}
+.revela p{max-width:1100px;margin:0 auto;text-align:center;font-family:Cinzel,serif;font-size:clamp(26px,4vw,46px);line-height:1.35;letter-spacing:-.02em}
+.revela p span{color:#ffffff1a;transition:color .4s}
+.revela p span.on{color:#fff}
+.det{background:var(--card);padding:32px 0 48px}
+.feat{display:flex;gap:16px;height:650px;margin-top:40px}
+.feat .col{flex:1;display:flex;flex-direction:column;gap:16px}
+.fc{flex:1;position:relative;clip-path:var(--clip);background:var(--line);padding:1px;perspective:800px}
+.fc .in{position:relative;height:100%;clip-path:var(--clip);background:var(--el);display:flex;flex-direction:column;overflow:hidden;transition:transform .4s}
+.fc:hover .in{transform:rotateX(2deg) translateY(-3px)}
+.fc .img{flex:1;min-height:150px;background:center/cover;position:relative;overflow:hidden}
+.fc .img::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 50%,var(--el))}
+.fc .img video{transition:transform .6s}
+.fc:hover .img video{transform:scale(1.05)}
+.fc .txt{padding:6px 26px 26px}
+.fc h3{font-size:clamp(20px,2vw,26px)}
+.fc p{margin:10px 0 0;color:var(--mut);font-size:15px}
+@media(max-width:900px){.feat{flex-direction:column;height:auto}.fc .img{height:220px;flex:none}}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;padding:16px 0 32px}
+.st{clip-path:var(--clip);background:var(--line);padding:1px;transition:transform .3s}
+.st:hover{transform:translateY(-4px)}
+.st>div{clip-path:var(--clip);background:var(--card);display:flex;flex-direction:column;align-items:center;gap:10px;padding:32px 20px;text-align:center;height:100%}
+.st svg{width:30px;height:30px;color:var(--ac);opacity:.7}
+.st b{font-family:Cinzel,serif;font-size:clamp(30px,3vw,38px);line-height:1}
+.st b i{font-style:normal;font-size:16px;color:var(--ac);margin-left:4px}
+.st span{font-size:12px;font-weight:600;color:var(--dim)}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section>
+  <div class="revela box"><p id="revela">Um Norte onde cada gole de água tem dono. Abra uma barraca, abasteça outra cidade, eleja um Chanceler ou derrube um. Guardas com lei de verdade caçando quem atravessa a muralha, uma Névoa que machuca e uma corporação que esconde o que fez.</p></div>
+  <svg class="curva" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 80 C360 0 1080 0 1440 80 Z" fill="currentColor"/></svg>
+  <div class="det">
+    <div class="box">
+      <h2 class="tit">Cada detalhe. <span class="grad">Repensado.</span></h2>
+      <div class="feat">
+        <div class="col"><div class="fc"><div class="in"><div class="img" style="background-image:url(f-cidade.jpg)"><video class="vid lazy" muted loop playsinline preload="none" poster="f-cidade.jpg" data-src="v/cidade.mp4" aria-hidden="true"></video></div><div class="txt"><h3>O Norte é seu para sobreviver</h3><p>Fome, sede, frio e ferida que infecciona. Mochila de couro, fogueira que vira cozinha e barraca com baú só seu. Nada cai do céu, a não ser a caixa que todo mundo vai disputar.</p></div></div></div></div>
+        <div class="col">
+          <div class="fc"><div class="in"><div class="img" style="background-image:url(f-eclipse.jpg)"><video class="vid lazy" muted loop playsinline preload="none" poster="f-eclipse.jpg" data-src="v/eclipse.mp4" aria-hidden="true"></video></div><div class="txt"><h3>Chancelaria reinventada</h3><p>Eleição, imposto, leis, guarda, cadeia, cartaz de procurado, guerra declarada e tratado de paz. O livro do cofre fica aberto para todo cidadão.</p></div></div></div>
+          <div class="fc"><div class="in"><div class="img" style="background-image:url(f-floresta.jpg)"><video class="vid lazy" muted loop playsinline preload="none" poster="f-floresta.jpg" data-src="v/floresta.mp4" aria-hidden="true"></video></div><div class="txt"><h3>Construa a economia</h3><p>Forja, curtume, cozinha e carpintaria com cinco níveis. Encomendas no mural que chegam ao Discord, e um Pesador que nunca deixa a cidade parar.</p></div></div></div>
+        </div>
+        <div class="col"><div class="fc"><div class="in"><div class="img" style="background-image:url(f-montanha.jpg)"><video class="vid lazy" muted loop playsinline preload="none" poster="f-montanha.jpg" data-src="v/montanha.mp4" aria-hidden="true"></video></div><div class="txt"><h3>Cada canto, reimaginado</h3><p>Do porto de Paleto aos campos de Grapeseed e ao deserto de Sandy: interiores novos, quatro territórios em disputa e um Sul aberto, coberto pela Névoa, onde estão os documentos que a Genesis quer de volta.</p></div></div></div></div>
+      </div>
+    </div>
+  </div>
+  <svg class="curva" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 C360 80 1080 80 1440 0 Z" fill="currentColor"/></svg>
+  <div class="box">
+    <h2 class="tit" style="margin-top:48px">O que construímos<br><span class="grad">nesta temporada</span></h2>
+    <p class="sub">Sistemas escritos para o Rebel, do zero, para que cada cena tenha peso e consequência.</p>
+    <div class="stats" id="stats" style="margin-top:32px"></div>
+  </div>
+</section>
+
+<style>
+.mapa{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;margin-top:40px;align-items:stretch}
+.tela{position:relative;display:flex;clip-path:var(--clip);background:var(--line);padding:1px;min-height:560px}
+.tela>div{position:relative;flex:1;clip-path:var(--clip);background:#091013;overflow:hidden}
+.tela svg{position:absolute;inset:0;width:100%;height:100%}
+.tela .gl{stroke:#7fe3d812;stroke-width:12}
+.tela .terra{fill:#16231f;stroke:#7fe3d866;stroke-width:22}
+.tela .lago{fill:#0b1a1d;stroke:#7fe3d844;stroke-width:16}
+.tela .nevoa{fill:url(#nv)}
+.tela .linha-f{stroke:var(--ember);stroke-width:26;stroke-dasharray:110 70}
+.tela .mk{cursor:pointer}
+.tela .mk circle.p{transition:r .2s}
+.tela .mk:hover circle.p,.tela .mk.on circle.p{r:150}
+.tela .mk text{font:700 170px Inter,sans-serif;fill:#e8f2f0;paint-order:stroke;stroke:#091013;stroke-width:40px}
+.tela .anel{fill:none;stroke-width:14;animation:anel 2.4s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes anel{from{opacity:.9;transform:scale(.4)}to{opacity:0;transform:scale(1.6)}}
+.tela .rotulo{font:700 220px Cinzel,serif;fill:#e8dfcf66;letter-spacing:20px}
+.aviso3{font-size:13px;color:var(--dim);margin:10px 0 0}
+.leg{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.leg button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:8px 12px;background:var(--el);clip-path:var(--clip);font-size:14px;font-weight:600;color:var(--mut)}
+.leg button[aria-pressed=true]{color:#fff;background:#173a39}
+.leg i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.ficha{clip-path:var(--clip);background:var(--el);padding:26px;display:flex;flex-direction:column;gap:10px}
+.ficha small{font-weight:700;color:var(--c,var(--ac))}
+.ficha h3{font-size:26px}
+.ficha p{margin:0;color:var(--mut)}
+.ficha .coord{font-size:13px;color:var(--dim);margin-top:auto}
+.lista{display:grid;gap:6px;margin-top:8px}
+.lista button{all:unset;cursor:pointer;display:flex;justify-content:space-between;gap:10px;padding:9px 12px;background:var(--card);clip-path:var(--clip);font-size:14px}
+.lista button:hover,.lista button.on{color:var(--ac)}
+.lista button span{color:var(--dim)}
+@media(max-width:900px){.mapa{grid-template-columns:minmax(0,1fr)}.tela{min-height:420px}.tela .mk text{display:none}}
+</style>
+<section class="sec" id="mapa" style="padding-top:24px">
+  <div class="box">
+    <h2 class="tit">Explore o <span class="grad">Norte</span></h2>
+    <p class="sub">As três cidades, os territórios em disputa, os focos da Névoa e a linha onde o Sul começa a queimar os pulmões. Toque nos pontos.</p>
+    <div class="mapa">
+      <div>
+        <div class="leg" id="leg"></div>
+        <div class="tela"><div><svg id="svgMapa" viewBox="-3700 0 7900 7700" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Mapa do Norte de Rebel"></svg></div></div><p class="aviso3">Esboço do Norte, com o litoral simplificado. As posições dos pontos vêm do servidor.</p>
+      </div>
+      <aside class="ficha" id="ficha"></aside>
+    </div>
+  </div>
+</section>
+
+<svg class="curva" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 80 C360 0 1080 0 1440 80 Z" fill="currentColor"/></svg>
+<style>
+.abasA{display:flex;justify-content:center;gap:12px;margin-top:28px}
+.abasA button{--fill:#121a1f}
+.abasA button[aria-pressed=true]{--edge:var(--ac);--fill:#173a39}
+.abasA button>span{padding:12px 20px;font-size:13px}
+.niveis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:40px 18px;padding-top:56px}
+.nv{position:relative;clip-path:none}
+.nv .moldura{clip-path:var(--clip);background:var(--line);padding:1px;height:100%;transition:transform .3s}
+.nv:hover .moldura{transform:translateY(-4px)}
+.nv .in{clip-path:var(--clip);background:var(--el);height:100%;padding:62px 22px 26px;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.nv svg.gema{position:absolute;left:-12px;top:-26px;width:84px;height:84px;z-index:2;filter:drop-shadow(0 4px 14px #0009)}
+.nv h3{font-size:18px}
+.nv .pri{font-family:Cinzel,serif;font-size:30px;line-height:1}
+.nv .pri small{display:block;font-family:Inter,sans-serif;font-size:11px;font-weight:700;color:var(--dim);margin-top:4px}
+.nv .preco{font-size:15px;color:var(--mut)}
+.nv ul{margin:6px 0 14px;padding-left:18px;color:var(--mut);font-size:14px}
+.nv .ch{margin-top:auto;width:100%}
+.nv .ch>span{padding:12px 16px;font-size:13px}
+.aviso2{text-align:center;color:var(--dim);font-size:13px;margin-top:28px}
+@media(max-width:1300px){.niveis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.niveis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.niveis{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="sec alt" id="apoio">
+  <div class="box">
+    <h2 class="tit">Fure a fila.<br><span class="grad">Entre antes.</span></h2>
+    <p class="sub">Quanto maior o nível, maior a prioridade. Entre no Norte enquanto os outros esperam na triagem.</p>
+    <div class="abasA" id="abasApoio"><button class="ch" type="button" aria-pressed="true" data-m="mensal"><span>Mensal</span></button><button class="ch" type="button" aria-pressed="false" data-m="temporada"><span>Temporada inteira</span></button></div>
+    <div class="niveis" id="niveis"></div>
+    <p class="aviso2">Níveis de exemplo: valores e benefícios ainda estão sendo definidos pela direção. Apoio nunca dá vantagem dentro do jogo.</p>
+  </div>
+</section>
+<svg class="curva" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 C360 80 1080 80 1440 0 Z" fill="currentColor"/></svg>
+
+<style>
+.loja{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:48px}
+.prod{clip-path:var(--clip);background:var(--line);padding:1px;text-decoration:none;transition:transform .3s}
+.prod:hover{transform:translateY(-4px)}
+.prod>div{clip-path:var(--clip);background:var(--el);height:100%}
+.prod .img{aspect-ratio:4/3;background:center/cover;position:relative}
+.prod .img i{position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,var(--el))}
+.prod .tx{padding:4px 20px 22px}
+.prod small{font-size:12px;font-weight:700;color:var(--ac)}
+.prod h3{font-size:22px;margin-top:4px}
+.prod p{margin:6px 0 0;color:var(--mut);font-size:14px}
+.centro{display:flex;justify-content:center;margin-top:36px}
+@media(max-width:1000px){.loja{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.loja{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="sec">
+  <div class="box">
+    <h2 class="tit">Feito no Norte.<br><span class="grad">Pelo Rebel.</span></h2>
+    <p class="sub">Sistemas próprios, escritos pela equipe do Rebel Chronicles: as mesmas ferramentas que movem o servidor.</p>
+    <div class="loja" id="loja"></div>
+    <div class="centro"><a class="ch pri" href="#sistemas"><span>Ver todos os sistemas</span></a></div>
+  </div>
+</section>
+
+<style>
+.gal{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 18px;margin-top:40px;scrollbar-width:thin}
+.gal figure{flex:0 0 min(78%,520px);margin:0;scroll-snap-align:start;clip-path:var(--clip);background:var(--line);padding:1px}
+.gal figure>div{position:relative;clip-path:var(--clip);aspect-ratio:16/9;overflow:hidden;background:#000 center/cover}
+.gal figure>div::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,#000d)}
+.gal figcaption{position:absolute;left:18px;bottom:14px;right:18px;z-index:2}
+.gal figcaption b{display:block;font-family:Cinzel,serif;font-size:20px}
+.gal figcaption span{font-size:14px;color:#ffffffb3}
+.galnav{display:flex;justify-content:center;gap:10px}
+.galnav button>span{padding:10px 18px}
+</style>
+<section class="sec" style="padding-top:0">
+  <div class="box">
+    <h2 class="tit">Cenas do <span class="grad">Norte</span></h2>
+    <p class="sub">Cada lugar tem um preço para atravessar. Arraste para o lado ou use as setas.</p>
+    <div class="gal" id="gal" tabindex="0" aria-label="Galeria de cenas"></div>
+    <div class="galnav"><button class="ch" type="button" id="galAnt" aria-label="Cena anterior"><span>←</span></button><button class="ch" type="button" id="galProx" aria-label="Próxima cena"><span>→</span></button></div>
+  </div>
+</section>
+
+<style>
+.chamada{position:relative;min-height:560px;display:flex;align-items:center;justify-content:center;overflow:hidden;isolation:isolate;text-align:center;padding:64px 0}
+.chamada>video{z-index:-2}
+.chamada::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,var(--bg),#0f141899 30%,#0f141899 70%,var(--bg))}
+.chamada small{font-family:Cinzel,serif;font-weight:700;color:var(--ac);font-size:16px}
+.chamada h2{font-size:clamp(34px,5vw,60px);margin-top:8px}
+.chamada p{max-width:700px;margin:18px auto 26px;color:#ffffffc7;font-size:17px}
+.chamada .bts{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
+.chamada .data{display:block;margin-top:18px;font-size:12px;font-weight:700;color:var(--dim)}
+</style>
+<section class="chamada"><video class="vid lazy" muted loop playsinline preload="none" poster="f-eclipse.jpg" data-src="v/eclipse.mp4" aria-hidden="true"></video>
+  <div class="box">
+    <small>Tem uma história?</small>
+    <h2>Vamos escrevê-la juntos</h2>
+    <p>Um servidor de heavy RP em português, feito para quem leva o personagem a sério e quer um mundo que valha a pena contar. Mande sua ficha para a allowlist. Nunca jogou RP? A entrevista avalia compromisso, não experiência.</p>
+    <div class="bts"><a class="ch pri" href="#allowlist"><span>Fazer allowlist</span></a><a class="ch" href="#regras"><span>Ver as regras</span></a></div>
+    <span class="data">Regras atualizadas em 3 de dezembro de 2026</span>
+  </div>
+</section>
+
+<svg class="curva" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 80 C360 0 1080 0 1440 80 Z" fill="currentColor"/></svg>
+<style>
+.faq{max-width:900px;margin:40px auto 0;display:grid;gap:10px}
+details{clip-path:var(--clip);background:var(--el);border:0}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px;padding:20px 24px;font-weight:600;font-size:17px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--ac);font-size:22px;line-height:1;flex:none}
+details[open] summary::after{content:"−"}
+details .c{padding:0 24px 20px;color:var(--mut)}
+details .c p{margin:0 0 8px}
+</style>
+<section class="sec alt">
+  <div class="box">
+    <h2 class="tit">Perguntas<br><span class="grad">frequentes</span></h2>
+    <div class="faq" id="faq"></div>
+  </div>
+</section>
+</main>
+
+<style>
+.cab{position:relative;isolation:isolate;padding:clamp(56px,8vw,110px) 0 clamp(40px,5vw,64px);text-align:center;overflow:hidden}
+.cab::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--img) center/cover}
+.cab::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#0f141899,var(--bg))}
+.cab h1{font-size:clamp(36px,5.5vw,64px)}
+.cab p{color:var(--mut);max-width:640px;margin:14px auto 0}
+.pg[hidden]{display:none}
+.dossie{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:24px}
+.abas{display:flex;flex-direction:column;gap:6px}
+.abas button{all:unset;cursor:pointer;padding:13px 16px;clip-path:var(--clip);background:var(--el);color:var(--mut);font-weight:600;font-size:15px}
+.abas button[aria-selected=true]{background:#173a39;color:#fff}
+.folha{clip-path:var(--clip);background:var(--el);padding:clamp(22px,3vw,40px);min-height:440px;position:relative}
+.folha .carimbo{position:absolute;top:22px;right:22px;transform:rotate(6deg);border:2px solid var(--ember);color:var(--ember);padding:2px 10px;font-family:Cinzel,serif;font-weight:800;font-size:13px}
+.folha h2{font-size:clamp(24px,3vw,34px);padding-right:130px}
+.folha .ref{color:var(--ac);font-size:14px;margin:6px 0 18px}
+.folha p{margin:0 0 14px;max-width:72ch;color:#d5dcdc}
+.deps{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-top:16px}
+.deps div{background:var(--card);padding:12px 14px;font-size:14px;color:var(--mut);clip-path:var(--clip)}
+.deps b{display:block;color:#fff}
+.deps .oc{outline:1px dashed var(--ember);outline-offset:-1px}
+.tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:40px}
+.cartao{clip-path:var(--clip);background:var(--line);padding:1px}
+.cartao>div{clip-path:var(--clip);background:var(--el);height:100%;padding:26px;border-top:3px solid var(--cor,var(--ac))}
+.cartao p{color:var(--mut);margin:10px 0 0;font-size:15px}
+.cartao .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.cartao .tags span{font-size:12px;font-weight:700;padding:3px 9px;background:var(--card)}
+.quiz{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:24px;clip-path:var(--clip);background:var(--el);padding:clamp(20px,3vw,34px)}
+.quiz .q{font-weight:700;font-size:18px;margin-bottom:12px}
+.quiz .ops{display:grid;gap:8px}
+.quiz .ops button{all:unset;cursor:pointer;padding:12px 14px;background:var(--card);clip-path:var(--clip)}
+.quiz .ops button:hover{color:var(--ac)}
+.quiz .res{border-left:3px solid var(--res,var(--line));padding-left:18px;color:var(--mut)}
+.grade{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.grade .cartao svg{width:36px;height:36px;color:var(--ac);margin-bottom:12px}
+.grade code{font-size:13px;color:var(--ac)}
+.passos{list-style:none;counter-reset:p;padding:0;margin:0;display:grid;gap:12px}
+.passos li{counter-increment:p;display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;align-items:start;clip-path:var(--clip);background:var(--el);padding:20px}
+.passos li::before{content:counter(p);font-family:Cinzel,serif;font-weight:800;font-size:30px;color:var(--ember);line-height:1;text-align:center}
+.passos b{display:block;font-size:17px}
+.passos span{color:var(--mut)}
+.dois{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:start}
+.lado{clip-path:var(--clip);background:var(--el);padding:26px;position:sticky;top:110px}
+.lado ul{color:var(--mut);padding-left:20px}
+.regras{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.linha{list-style:none;margin:0 auto;padding:0;max-width:900px;border-left:2px solid var(--line)}
+.linha li{position:relative;padding:0 0 28px 28px}
+.linha li::before{content:"";position:absolute;left:-7px;top:6px;width:12px;height:12px;background:var(--bg);border:2px solid var(--ac);transform:rotate(45deg)}
+.linha li:first-child::before{background:var(--ember);border-color:var(--ember)}
+.linha small{color:var(--ac);font-weight:700}
+.linha b{display:block;font-size:18px;font-family:Cinzel,serif}
+.linha span{color:var(--mut)}
+@media(max-width:900px){.dossie,.quiz,.dois,.regras{grid-template-columns:minmax(0,1fr)}.tres,.grade{grid-template-columns:minmax(0,1fr)}.lado{position:static}.abas{flex-direction:row;overflow-x:auto}.abas button{flex:none}}
+@media(min-width:600px) and (max-width:900px){.grade{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+
+<main id="pg-lore" class="pg" hidden>
+  <header class="cab" style="--img:url(f-eclipse.jpg)"><div class="box"><h1>O mundo que <span class="grad">sobrou</span></h1><p>Arquivo reunido a partir de relatos, documentos vazados e registros oficiais da Genesis Corporation. Nem tudo aqui é verdade, e nem toda verdade está aqui.</p></div></header>
+  <section class="sec" style="padding-top:24px"><div class="box">
+    <div class="dossie"><div class="abas" role="tablist" aria-label="Capítulos" id="abas"></div><article class="folha" id="folha" role="tabpanel" aria-live="polite"></article></div>
+    <h2 class="tit" style="margin-top:80px">As três <span class="grad">cidades</span></h2>
+    <p class="sub">Cada cidade tem muralha, Chanceler eleito, cofre, imposto e guarda própria.</p>
+    <div class="tres" id="cidades"></div>
+    <h2 class="tit" style="margin-top:80px">A guerra que <span class="grad">nunca terminou</span></h2>
+    <p class="sub">Ninguém escolhe lado num menu. Cada documento achado na Névoa vai para alguém, e cada entrega pesa na sua reputação.</p>
+    <div class="tres" id="forcas"></div>
+    <div class="quiz"><div><div class="q" id="quizQ"></div><div class="ops" id="quizOps"></div></div><div class="res" id="quizRes"><h3>Para que lado você pende?</h3><p>Três perguntas, sem resposta certa. Um jeito de pensar no personagem antes de escrever a ficha.</p></div></div>
+  </div></section>
+</main>
+
+<main id="pg-sistemas" class="pg" hidden>
+  <header class="cab" style="--img:url(f-floresta.jpg)"><div class="box"><h1>Sobreviver tem <span class="grad">regra e preço</span></h1><p>Nada de loja infinita: tudo sai do trabalho de alguém.</p></div></header>
+  <section class="sec" style="padding-top:24px"><div class="box"><div class="grade" id="grade"></div></div></section>
+</main>
+
+<main id="pg-allowlist" class="pg" hidden>
+  <header class="cab" style="--img:url(f-cidade.jpg)"><div class="box"><h1>Faça a sua <span class="grad">allowlist</span></h1><p>O acesso é fechado. A allowlist filtra compromisso com a história, não experiência.</p></div></header>
+  <section class="sec" style="padding-top:24px"><div class="box dois">
+    <ol class="passos">
+      <li><div><b>Entre no Discord</b><span>Leia as regras e a lore. Tudo começa lá.</span></div></li>
+      <li><div><b>Mande a candidatura</b><span>No canal de allowlist: dados fora do jogo e a ficha do personagem.</span></div></li>
+      <li><div><b>Análise da ficha</b><span>Dois avaliadores leem em até 72 horas.</span></div></li>
+      <li><div><b>Entrevista de voz</b><span>De 15 a 20 minutos, com três cenas para responder em personagem e depois explicar fora dele.</span></div></li>
+      <li><div><b>Exame de cidadania</b><span>Na primeira entrada, um questionário curto sobre as regras, dentro do jogo.</span></div></li>
+      <li><div><b>Chegada ao Norte</b><span>Você acorda na triagem do Entreposto. O Velho Tomé, ao lado da Casa de Pesagem, mostra o caminho.</span></div></li>
+    </ol>
+    <aside class="lado"><h3>Antes de se candidatar</h3><ul><li>Ter 18 anos ou mais.</li><li>Microfone funcionando e Discord.</li><li>GTA V original e FiveM instalado.</li><li>Ter lido as regras de heavy RP.</li></ul><a class="ch pri" href="https://discord.gg/8ru8XNbaAx"><span>Entrar no Discord</span></a><p style="color:var(--dim);font-size:14px;margin:14px 0 0">Convite: discord.gg/8ru8XNbaAx. Reprovou? Tente de novo em 14 dias.</p></aside>
+  </div></section>
+</main>
+
+<main id="pg-regras" class="pg" hidden>
+  <header class="cab" style="--img:url(f-rochas.jpg)"><div class="box"><h1>Regras de <span class="grad">heavy RP</span></h1><p>A história do personagem vem antes da vitória do jogador. Atualizadas em 3 de dezembro de 2026; o texto completo fica no Discord.</p></div></header>
+  <section class="sec" style="padding-top:24px"><div class="box"><div class="regras" id="regras"></div></div></section>
+</main>
+
+<main id="pg-atualizacoes" class="pg" hidden>
+  <header class="cab" style="--img:url(f-montanha.jpg)"><div class="box"><h1>Notas de <span class="grad">atualização</span></h1><p>O que mudou no servidor nas últimas semanas.</p></div></header>
+  <section class="sec" style="padding-top:24px"><div class="box"><ul class="linha" id="linha"></ul></div></section>
+</main>
+
+<main id="pg-painel" class="pg" hidden>
+<style>
+.pn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px;align-items:start}
+.pn .bloco{clip-path:var(--clip);background:var(--el);padding:clamp(22px,3vw,34px)}
+.pn h2{font-size:clamp(24px,3vw,32px)}
+.pn p{color:var(--mut)}
+.dc{--edge:#5865f2;--fill:#2b2f6b}
+.dc>span{font-family:Inter,sans-serif;font-weight:700}
+.dc svg{width:22px;height:22px}
+.ch[disabled]{opacity:.5;cursor:not-allowed}
+.perfil{display:flex;gap:18px;align-items:center}
+.perfil img{width:88px;height:88px;border-radius:50%;border:3px solid var(--ac);background:var(--card)}
+.perfil b{display:block;font-family:Cinzel,serif;font-size:24px}
+.perfil span{color:var(--mut);font-size:15px}
+.dados{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:22px 0}
+.dados div{background:var(--card);clip-path:var(--clip);padding:12px 14px}
+.dados small{display:block;font-size:12px;font-weight:700;color:var(--dim)}
+.dados b{font-size:15px;overflow-wrap:anywhere}
+.selo2{display:flex;gap:12px;align-items:flex-start;padding:16px 18px;clip-path:var(--clip);background:var(--card);border-left:4px solid var(--c)}
+.selo2 b{display:block;color:var(--c)}
+.selo2 p{margin:4px 0 0;font-size:15px}
+.cargos{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.cargos span{font-size:13px;font-weight:700;padding:4px 10px;background:var(--card)}
+.acoes2{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.estado{min-height:20px;font-size:15px;color:var(--mut);margin-top:12px}
+.estado.erro{color:#ff8a7a}
+.passos2{margin:14px 0 0;padding-left:20px;color:var(--mut)}
+.passos2 li{margin-bottom:6px}
+@media(max-width:900px){.pn{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.dados{grid-template-columns:minmax(0,1fr)}}
+</style>
+  <header class="cab" style="--img:url(f-cidade.jpg)"><div class="box"><h1>Painel do <span class="grad">sobrevivente</span></h1><p>Entre com o Discord para ver sua situação na allowlist. Só quem está no Discord do Rebel Chronicles consegue vincular a conta.</p></div></header>
+  <section class="sec" style="padding-top:24px"><div class="box pn">
+    <div class="bloco">
+      <h2>Como funciona</h2>
+      <ol class="passos2">
+        <li>Você entra com a sua conta do Discord. O site só pede para ver seu nome e se você está no servidor do Rebel.</li>
+        <li>Se você não estiver no nosso Discord, a conta não é vinculada. Entre pelo convite e tente de novo.</li>
+        <li>Com a conta vinculada, o painel mostra seus cargos e se a sua allowlist já foi aprovada.</li>
+      </ol>
+      <p style="font-size:14px;margin-top:16px">O site nunca vê a sua senha. O acesso fica só neste navegador e expira sozinho; "Desvincular" apaga na hora.</p>
+      <a class="ch" href="https://discord.gg/8ru8XNbaAx" style="margin-top:8px"><span>Entrar no Discord do Rebel</span></a>
+    </div>
+    <div class="bloco" id="painelConta" aria-live="polite"></div>
+  </div></section>
+</main>
+
+<style>
+footer{background:var(--card);border-top:1px solid var(--line);padding:56px 0 28px;color:var(--mut);font-size:15px}
+footer .grid{display:grid;grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr));gap:32px}
+footer img{width:110px;margin-bottom:12px}
+footer h4{font-family:Cinzel,serif;color:#fff;margin:0 0 12px;font-size:15px}
+footer ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+footer a{text-decoration:none}
+footer a:hover{color:var(--ac)}
+footer .base{border-top:1px solid var(--line);margin-top:40px;padding-top:20px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;font-size:13px;color:var(--dim)}
+@media(max-width:700px){footer .grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}footer .grid>div:first-child{grid-column:1/-1}}
+</style>
+<footer>
+  <div class="box">
+    <div class="grid">
+      <div><img src="logo.webp" alt="Rebel Chronicles"><p style="max-width:42ch;margin:0">Comunidade de heavy RP em português, pós-apocalíptica, no Norte de San Andreas. Para falar com a direção, abra um ticket no Discord.</p></div>
+      <div><h4>Navegar</h4><ul><li><a href="#lore">Lore</a></li><li><a href="#sistemas">Sistemas</a></li><li><a href="#apoio">Apoio</a></li><li><a href="#allowlist">Allowlist</a></li><li><a href="#atualizacoes">Atualizações</a></li><li><a href="#painel">Meu painel</a></li><li><a href="#faq">Dúvidas</a></li></ul></div>
+      <div><h4>Comunidade</h4><ul><li><a href="#regras">Regras</a></li><li><a href="https://discord.gg/8ru8XNbaAx">Discord</a></li><li><a href="#allowlist">Fazer allowlist</a></li></ul></div>
+    </div>
+    <div class="base"><span>© 2026 Rebel Chronicles</span><span>Sem vínculo com a Rockstar Games ou a Take-Two Interactive.</span></div>
+  </div>
+</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+
+/* páginas por #hash */
+const PAGS=['inicio','lore','sistemas','allowlist','regras','atualizacoes','painel'];
+function rota(){
+  let h=(location.hash||'#inicio').slice(1);
+  if(/access_token=|error=/.test(h))h='painel';
+  let alvo=null;
+  if(!PAGS.includes(h)){alvo=document.getElementById(h);h='inicio'}
+  PAGS.forEach(p=>{$('pg-'+p).hidden=p!==h});
+  document.querySelectorAll('#menuLinks a').forEach(a=>a.classList.toggle('on',a.dataset.p===h));
+  $('gaveta').classList.remove('aberta');$('menuBtn').setAttribute('aria-expanded','false');
+  if(alvo){alvo.scrollIntoView()}else{scrollTo(0,0)}
+}
+addEventListener('hashchange',rota);
+
+$('menuBtn').addEventListener('click',()=>{const g=$('gaveta');g.classList.toggle('aberta');$('menuBtn').setAttribute('aria-expanded',g.classList.contains('aberta'))});
+
+/* texto que acende com a rolagem */
+const rv=$('revela');
+rv.innerHTML=rv.textContent.split(' ').map(w=>`<span>${w} </span>`).join('');
+const palavras=[...rv.children];
+function acender(){if($('pg-inicio').hidden)return;const r=rv.getBoundingClientRect();const k=Math.min(1,Math.max(0,(innerHeight*.85-r.top)/(r.height+innerHeight*.35)));const n=Math.round(k*palavras.length);palavras.forEach((s,i)=>s.classList.toggle('on',i<n))}
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){palavras.forEach(s=>s.classList.add('on'))}else{addEventListener('scroll',acender,{passive:true});acender()}
+
+/* números */
+const IC={
+ casa:'<path d="M4 15 16 5l12 10v12H4zM12 27v-7h8v7"/>',
+ doc:'<path d="M8 4h12l6 6v18H8zM20 4v6h6M12 15h10M12 20h10M12 25h6"/>',
+ martelo:'<path d="M5 27 18 14M15 7l7-3 7 7-3 7z"/>',
+ nevoa:'<path d="M3 12h22M7 18h22M3 24h18M11 6c3-3 8-3 11 0"/>',
+};
+const ST=[['casa',3,'cidades','Cidades com Chanceler'],['doc',12,'arquivos','Documentos do incidente'],['martelo',4,'ofícios','Bancadas com 5 níveis'],['nevoa',3,'camadas','Camadas da Névoa']];
+$('stats').innerHTML=ST.map(([i,n,u,l])=>`<div class="st"><div><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">${IC[i]}</svg><b>${n}<i>${u}</i></b><span>${l}</span></div></div>`).join('');
+
+/* apoio */
+const NV=[['Ferro','#8e9aa0',25,[10,25]],['Cobre','#c27a4a',40,[18,45]],['Bronze','#b8925a',60,[25,65]],['Aço','#a9c3cf',80,[35,90]],['Cristal','#7fe3d8',140,[60,160]],['Obsidiana','#e0442f',250,[100,270]]];
+function gema(c){return `<svg class="gema" viewBox="0 0 84 84" aria-hidden="true"><polygon points="42,6 74,24 74,60 42,78 10,60 10,24" fill="#0b0f13" stroke="${c}" stroke-width="3"/><polygon points="42,18 62,30 62,54 42,66 22,54 22,30" fill="${c}" opacity=".85"/><polygon points="42,18 62,30 42,42 22,30" fill="#fff" opacity=".35"/><polygon points="42,42 62,54 42,66" fill="#000" opacity=".25"/></svg>`}
+let modo='mensal';
+function niveis(){$('niveis').innerHTML=NV.map(([n,c,p,pr])=>`<div class="nv">${gema(c)}<div class="moldura"><div class="in"><h3 style="color:${c}">${n}</h3><div class="pri">+${p}<small>prioridade na fila</small></div><div class="preco">R$ ${modo==='mensal'?pr[0]:pr[1]}${modo==='mensal'?' por mês':' por temporada'}</div><ul><li>+${p} de prioridade (soma com outras fontes)</li><li>Cargo ${n} no Discord e no site</li></ul><a class="ch" href="https://discord.gg/8ru8XNbaAx"><span>Apoiar</span></a></div></div></div>`).join('')}
+$('abasApoio').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;modo=b.dataset.m;[...$('abasApoio').children].forEach(x=>x.setAttribute('aria-pressed',x===b));niveis()});
+niveis();
+
+/* vitrine */
+const LJ=[['Sobrevivência','A Névoa','Três camadas tóxicas, máscara de gás e filtros.','f-montanha.jpg'],['Política','Chancelaria','Eleições, leis, guarda, guerra e paz.','f-eclipse.jpg'],['Economia','Encomendas','Pedidos no mural que chegam ao Discord.','f-cidade.jpg'],['Ofício','Bancadas','Forja, curtume, cozinha e carpintaria.','f-floresta.jpg']];
+$('loja').innerHTML=LJ.map(([c,n,d,i])=>`<a class="prod" href="#sistemas"><div><div class="img" style="background-image:url(${i})"><i></i></div><div class="tx"><small>${c}</small><h3>${n}</h3><p>${d}</p></div></div></a>`).join('');
+
+/* dúvidas */
+const FAQ=[
+ ['O que é o Rebel Chronicles?','Um servidor de heavy RP em português, pós-apocalíptico, ambientado no Norte de San Andreas depois que a Genesis Corporation reconstruiu o mundo e o Sul foi tomado pela Névoa.'],
+ ['Como eu entro no servidor?','Entre no Discord, leia as regras e mande a candidatura com a ficha do personagem. Depois vêm a entrevista de voz e o exame de cidadania no jogo. A análise da ficha leva até 72 horas.'],
+ ['Para que serve o apoio?','Dá prioridade na fila e um cargo no Discord, e ajuda a pagar o desenvolvimento e a hospedagem. Nunca dá item, dinheiro ou vantagem dentro do jogo.'],
+ ['Preciso ter experiência com RP?','Não. A allowlist avalia o compromisso com a história, não o tempo de jogo. Quem nunca jogou é bem-vindo.'],
+ ['Existem poderes ou zumbis?','Nenhum jogador tem poderes. As anomalias do Prometheus existem na lore, mas aparecem só pelas mãos dos narradores e nunca de forma banal.'],
+ ['Posso ir para o Sul?','Pode entrar quando quiser, mas a Névoa machuca. Cidades, empregos e economia ficam no Norte; o Sul é terra de expedição.'],
+];
+const acc=l=>l.map(([q,a])=>`<details><summary>${q}</summary><div class="c"><p>${a}</p></div></details>`).join('');
+$('faq').innerHTML=acc(FAQ);
+
+/* lore */
+const CAP=[
+ ['Ato I · O mundo que sobrou','Registro histórico, domínio público',`<p>Durante décadas a humanidade acreditou viver seu melhor momento. A tecnologia avançava, as potências disputavam territórios e a ciência prometia resposta para quase todo limite humano.</p><p>Então vieram as guerras, as crises ambientais e o colapso econômico, um atrás do outro. Governos caíram, nações sumiram e as fronteiras perderam o sentido. Milhões abandonaram suas cidades atrás de comida, água e um lugar seguro.</p><p>Foi nesse cenário que surgiu uma nova ordem. Com a promessa de reconstruir a civilização, uma organização privada assumiu recursos, territórios, pesquisas e exércitos. Primeiro foi vista como a salvação. Depois virou a maior autoridade que restou: a <b>Genesis Corporation</b>.</p><p>A Genesis prometeu reconstruir o mundo, e conseguiu. Só que a humanidade nunca entendeu o preço.</p>`],
+ ['Genesis Corporation','Organograma oficial, com uma divisão que não consta',`<p>A Genesis não é só uma empresa. Mantém acordos com governos, administra setores inteiros, financia pesquisas e tem forças de segurança próprias.</p><div class="deps"><div><b>Genesis Biotech</b>Genética, medicina avançada e desenvolvimento biológico.</div><div><b>Genesis Defense</b>Segurança, armamento e forças especiais.</div><div><b>Genesis Industries</b>Tecnologia, infraestrutura e energia.</div><div><b>Genesis Foundation</b>Programas sociais e distribuição de recursos.</div><div><b>Genesis Intelligence</b>Monitoramento, informação e segurança de dados.</div><div class="oc"><b>Departamento Prometheus</b>Não aparece em nenhum registro oficial.</div></div>`],
+ ['As três cidades','Carta da Chancelaria de Rebel',`<p>Depois da reconstrução, o território de Rebel foi dividido em três cidades: <b>Paleto Bay</b>, <b>Grapeseed</b> e <b>Sandy Shores</b>. Cada uma criou sua economia, suas instituições e sua força de segurança.</p><p>Cada cidade é governada por um <b>Chanceler</b>, autoridade máxima do seu território: administra os recursos, define as políticas locais, mantém a ordem e representa sua gente diante das outras duas.</p><p>O que afeta Rebel inteiro é decidido no <b>Conselho</b> dos três Chanceleres. Mas autonomia não é igualdade: cada cidade tem recursos e interesses diferentes, e a disputa por poder faz parte da política de Rebel.</p>`],
+ ['A Névoa','Relatório de incidente, parcialmente classificado',`<p>O Sul nem sempre foi esquecido. Ali ficavam indústrias, centros de pesquisa e estruturas centrais para os planos de modernização da Genesis.</p><p>Tudo mudou numa operação em uma instalação subterrânea da corporação. Uma falha de contenção envolvendo agentes biológicos e compostos químicos liberou na atmosfera uma quantidade desconhecida de contaminantes.</p><p>Nas horas seguintes, uma névoa densa tomou estradas, fazendas e bairros do Sul. Quem tentou atravessar falou de falta de ar, desorientação, desmaios e alterações físicas sem explicação. A Genesis declarou emergência, bloqueou os acessos e mandou evacuar. Quem não saiu a tempo sumiu dos registros.</p><p>Hoje o Sul é de <b>livre acesso</b>, mas ninguém entra de graça. Na borda, a garganta arranha. Na Névoa densa, só com máscara e filtro. No coração, o filtro satura duas vezes mais rápido.</p><p>Os registros de evacuação foram alterados, a segurança da instalação foi desligada antes da liberação e equipes chegaram horas antes do alarme. Talvez o projeto tenha falhado. Ou talvez tenha funcionado exatamente como planejado.</p>`],
+ ['Projeto Prometheus','Classificação interna: organismos de contenção',`<p>Muito antes da reconstrução, o Prometheus nasceu de uma pergunta: e se fosse possível criar uma humanidade que não adoece, não envelhece e não é vencida pelos próprios limites?</p><p>Começou com modificações genéticas e regeneração celular, até que um agente experimental, feito para acelerar a adaptação das células, passou a se comportar de forma imprevisível.</p><p>As primeiras cobaias ganharam força, resistência e regeneração fora do comum. Outras sofreram mudanças irreversíveis, perderam a consciência e ficaram violentas. A Genesis chamou os resultados de <b>anomalias biológicas</b>. Por dentro, o nome era outro: <b>organismos de contenção</b>.</p><p>O projeto foi encerrado oficialmente. Os laboratórios continuam ativos.</p>`],
+ ['A Provação','Comunicado da Genesis Foundation',`<p>Todo mês a Genesis promove <b>a Provação</b>: os cidadãos mais hábeis de cada setor enfrentam provas de resistência, estratégia, combate e sobrevivência, com transmissão para toda a sociedade. Os vencedores ganham privilégios e recursos que dificilmente teriam de outro jeito.</p><p>Mas algumas provas servem para outra coisa: identificar quem tem genética incomum ou capacidades que interessam ao Prometheus. Os escolhidos recebem propostas que não dá para recusar. E nem todo participante volta para casa.</p>`],
+];
+const abas=$('abas'),folha=$('folha');
+abas.innerHTML=CAP.map((c,i)=>`<button role="tab" aria-selected="${i===0}" data-i="${i}">${c[0]}</button>`).join('');
+function abrir(i){const c=CAP[i];folha.innerHTML=`<span class="carimbo">${i===4?'Ultrassecreto':'Arquivo'}</span><h2>${c[0].replace('Ato I · ','')}</h2><div class="ref">${c[1]}</div>${c[2]}`;[...abas.children].forEach((b,j)=>b.setAttribute('aria-selected',j===i))}
+abas.addEventListener('click',e=>{const b=e.target.closest('button');if(b)abrir(+b.dataset.i)});
+abrir(0);
+
+const card=(cor,t,d,tags)=>`<div class="cartao"><div style="--cor:${cor}"><h3 style="color:${cor}">${t}</h3><p>${d}</p>${tags?`<div class="tags">${tags.map(x=>`<span>${x}</span>`).join('')}</div>`:''}</div></div>`;
+$('cidades').innerHTML=[
+ ['#7fe3d8','Paleto Bay','A porta de entrada do Norte. Porto, Casa de Pesagem e a triagem do Entreposto, onde todo recém-chegado acorda.',['Casa de Pesagem','Serviços','Porto']],
+ ['#d4b866','Grapeseed','O celeiro de Rebel. Lavoura, fazenda e curtume sustentam as outras cidades, e quem alimenta tem voz no Conselho.',['Lavoura','Fazenda','Curtume']],
+ ['#e0442f','Sandy Shores','À beira do deserto, perto do Sul. Oficina, aeródromo e as primeiras estradas que levam à Névoa.',['Oficina','Aeródromo','Expedições']],
+].map(c=>card(...c)).join('');
+$('forcas').innerHTML=[
+ ['#7fe3d8','O Diretório','Sustenta a Genesis: o controle é o que mantém a humanidade viva. Paga bem por documentos e devolve filtros e água tratada.'],
+ ['#e0442f','A Resistência','Quer derrubar a Genesis e revelar seus segredos. Paga pouco, mas o que você entrega vai para o rádio pirata.'],
+ ['#e8dfcf','Os Independentes','Não servem a ninguém. Uns buscam poder, outros só mais um inverno. Guardam o que acham e negociam com quem pagar.'],
+].map(c=>card(...c)).join('');
+
+const QZ=[
+ ['Um oficial da Genesis oferece água tratada em troca do nome de quem esconde documentos.',[['Entrego o nome. A água salva a minha gente.','d'],['Minto e aviso quem está sendo procurado.','r'],['Peço mais água antes de responder.','i']]],
+ ['Você acha um documento com o carimbo PROMETHEUS no coração da Névoa.',[['Levo ao Posto. Isso é perigoso demais solto.','d'],['Levo ao rádio pirata. O Norte precisa saber.','r'],['Guardo. Um dia alguém vai pagar o que vale.','i']]],
+ ['O Chanceler da sua cidade declara guerra.',[['Obedeço. Sem ordem, ninguém sobrevive.','d'],['Descubro quem lucra com essa guerra.','r'],['Fico longe e vendo comida para os dois lados.','i']]],
+];
+const RES={d:['#7fe3d8','Você pende para o Diretório','Acredita que alguém precisa segurar as rédeas, mesmo que o preço seja alto.'],r:['#e0442f','Você pende para a Resistência','Prefere uma verdade perigosa a uma paz comprada. A Resistência também tem segredos.'],i:['#e8dfcf','Você pende para os Independentes','Sua lealdade é com os seus, e com quem paga. No Norte, isso mantém muita gente viva.']};
+let qi=0,pts={d:0,r:0,i:0};
+function quiz(){if(qi>=QZ.length){const k=Object.keys(pts).sort((a,b)=>pts[b]-pts[a])[0],r=RES[k];$('quizRes').style.setProperty('--res',r[0]);$('quizRes').innerHTML=`<h3 style="color:${r[0]}">${r[1]}</h3><p>${r[2]}</p>`;$('quizQ').textContent='Pronto.';$('quizOps').innerHTML='<button type="button" data-k="x">Responder de novo</button>';return}
+ const [q,o]=QZ[qi];$('quizQ').textContent=`${qi+1} de ${QZ.length}. ${q}`;$('quizOps').innerHTML=o.map(([t,k])=>`<button type="button" data-k="${k}">${t}</button>`).join('')}
+$('quizOps').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k==='x'){qi=0;pts={d:0,r:0,i:0}}else{pts[b.dataset.k]++;qi++}quiz()});
+quiz();
+
+/* sistemas */
+const IS={
+ nevoa:IC.nevoa,doc:IC.doc,martelo:IC.martelo,
+ balanca:'<path d="M16 4v24M7 28h18M5 9h22M5 9l-3 9h6zM27 9l-3 9h6z"/>',
+ fogo:'<path d="M16 29c-5 0-8-4-8-8 0-5 5-7 5-13 4 3 4 5 4 8 2-2 2-4 2-5 3 3 5 6 5 10 0 5-3 8-8 8z"/>',
+ coroa:'<path d="M4 23l3-13 6 6 3-9 3 9 6-6 3 13zM4 27h24"/>',
+ radio:'<path d="M5 12h22v14H5zM9 12l14-7M11 19h.01M18 17h6M18 21h6"/>',
+ mapa:'<path d="M3 7l8-3 10 3 8-3v21l-8 3-10-3-8 3zM11 4v21M21 7v21"/>',
+ pessoa:'<path d="M16 14a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM6 28c0-6 4-9 10-9s10 3 10 9"/>',
+};
+const SIS=[
+ ['nevoa','A Névoa','O Sul é aberto, mas tóxico, em três camadas. Máscara de gás e filtros saem da forja; cada filtro aguenta uns 3 minutos lá dentro.'],
+ ['doc','Documentos do incidente','Caixas na Névoa guardam documentos numerados. A Genesis paga bem. A Resistência faz o papel vazar para todos no <code>/dossie</code>.'],
+ ['balanca','Economia viva','O Pesador compra sua produção e uma parte vai para o cofre do Conselho. Encomendas no mural chegam ao Discord com seu nome, material e quantidade.'],
+ ['martelo','Ofícios','Cozinha, Forja, Curtume e Carpintaria. Cada receita dá experiência, e cinco níveis liberam aço, gazua, mochila e barraca.'],
+ ['fogo','Sobrevivência','Mochilas de couro, fogueira que vira cozinha, barraca com baú próprio, gripe no frio e ferida que infecciona sem curativo.'],
+ ['coroa','Chancelaria e guerra','Eleições, imposto de 0 a 15%, leis, guarda, cadeia, procurados, guerra declarada e tratados de paz.'],
+ ['radio','Gazeta e rádio','A Gazeta do Norte publica guerras, eleições e classificados. De noite, o Atravessador vende o que ninguém vende. Caixas caem do céu.'],
+ ['mapa','Territórios e saque','Quatro territórios produzem para a cidade dona. Lixeiras, carcaças e caixas de ferramenta escondem o que sobrou do mundo antigo.'],
+ ['pessoa','Primeiro dia guiado','O Velho Tomé leva o recém-chegado pela Casa de Pesagem, o Quadro de serviços e o mural. <code>/guia</code> marca o próximo passo.'],
+];
+$('grade').innerHTML=SIS.map(([i,t,d])=>`<div class="cartao"><div><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">${IS[i]}</svg><h3>${t}</h3><p>${d}</p></div></div>`).join('');
+
+/* regras e atualizações */
+const REG=[
+ ['Valor à vida','Seu personagem tem medo de morrer. Diante de uma arma apontada, desvantagem numérica ou ferimento, ele obedece, negocia ou foge de forma realista.'],
+ ['Metagaming e powergaming','Não use no jogo o que soube fora dele. Não force resultados nem faça o impossível, como carregar 200 litros de água correndo.'],
+ ['Escassez','Recursos são finitos e têm dono. Não acumule além do crível. Roubar é permitido em cena, com consequência.'],
+ ['Violência com motivo','Todo conflito precisa de motivo construído em cena. RDM e VDM são proibidos. Abordagem armada exige ameaça verbal clara.'],
+ ['Morte do personagem','Só se o jogador aceitar, se o personagem se colocou em risco extremo depois de aviso em cena, ou com aprovação da direção.'],
+ ['Desmaio','Quem é derrubado e atendido não lembra dos últimos 15 minutos da cena que levou ao desmaio, salvo decisão do narrador.'],
+ ['Anomalias e narradores','Só a staff cria fenômenos e anomalias em cena. Interpretar o que viu é livre: acreditar, negar, mentir ou investigar.'],
+ ['Comunicação','Rádio só de curto alcance, em frequência combinada em cena. Não há internet, celular moderno ou GPS.'],
+ ['Proibidos sempre','Violência sexual, conteúdo sexual explícito, qualquer conteúdo com menores, tortura detalhada e discriminação real.'],
+ ['Combat log e denúncias','Sair do servidor para fugir de cena é falta grave. Denúncias precisam de clipe ou testemunha, por ticket, em até 48 h.'],
+];
+$('regras').innerHTML=acc(REG);
+const ATT=[
+ ['Dez/2026','A Névoa toma o Sul','O Sul passou a ser de livre acesso, em três camadas tóxicas. Máscara e filtro protegem, e quem cai acorda na triagem.'],
+ ['Nov/2026','Sobrevivência','Mochilas de couro, fogueira que vira cozinha, barraca com baú próprio e os primeiros focos da Névoa no Norte, com saque raro.'],
+ ['Nov/2026','Encomendas no mural','Peça material em qualquer mural com o dinheiro guardado. O pedido aparece no Discord com cidade, nome, material e quantidade.'],
+ ['Nov/2026','Economia que não para','O Pesador compra sem limite, e 5% de cada venda vai para o cofre do Conselho.'],
+ ['Nov/2026','Allowlist pelo Discord','Quem tem o cargo de Sobrevivente entra direto. Registros do servidor vão para um canal da staff.'],
+ ['Nov/2026','Primeiro dia','O Velho Tomé recebe quem chega e mostra a Casa de Pesagem, o Quadro de serviços e o mural, com recompensa no fim.'],
+ ['Nov/2026','Bancadas nos mapas novos','Cozinhas, forja e curtume dentro dos interiores de Paleto, Grapeseed e Sandy, usadas pelo Alt.'],
+];
+$('linha').innerHTML=ATT.map(([d,t,x])=>`<li><small>${d}</small><b>${t}</b><span>${x}</span></li>`).join('');
+
+/* mapa do Norte (coordenadas do jogo; y do SVG = 8000 - y) */
+{
+const sv=$('svgMapa');
+const Y=y=>8000-y;
+const CAT={cidade:['Cidades','#7fe3d8'],territorio:['Territórios','#d4b866'],foco:['Focos da Névoa','#e0442f'],genesis:['Genesis','#c9d6e0']};
+const PTS=[
+ ['cidade','Paleto Bay',-150,6400,'Porta de entrada do Norte. Triagem do Entreposto, Casa de Pesagem, Quadro de serviços e o porto. Todo recém-chegado acorda aqui.'],
+ ['cidade','Grapeseed',1700,4800,'O celeiro de Rebel: lavoura, fazenda e curtume. Quem alimenta as outras cidades tem voz no Conselho.'],
+ ['cidade','Sandy Shores',1850,3700,'À beira do lago e do deserto. Oficina, cozinha e as estradas que descem para a Névoa.'],
+ ['territorio','Pedreira Davis',2954,2786,'Produz pedra, minério de ferro e de cobre a cada hora para a cidade que a controla.'],
+ ['territorio','Aeródromo de Sandy',1720,3280,'Sucata de metal para quem segurar a pista. Ponto de caixas que caem do céu.'],
+ ['territorio','Farol do Monte Gordo',3430,5175,'Pesca para a cidade dona. Isolado na ponta nordeste, difícil de defender.'],
+ ['territorio','Clareira do Chiliad',-680,5800,'Carne e couro de caça. Fica a poucos minutos de Paleto, na trilha do monte.'],
+ ['foco','Laboratório Humane',3560,3700,'Foco da Névoa à beira-mar. O ar queima sem máscara. Caixas com aço, cobre e kits raros.'],
+ ['foco','Trem descarrilado',1600,3388,'Vagões tombados perto de Sandy, cercados de Névoa que vazou da carga.'],
+ ['foco','Vale do Chaparral',-300,2350,'Foco no meio do vale, perto da fronteira. Quem desce para o Sul costuma passar por aqui.'],
+ ['genesis','Posto de Monitoramento',2740,1530,'Equipe da Genesis na usina Palmer-Taylor, de olho no Sul. Paga por documentos e não faz perguntas. Ou faz.'],
+];
+const COSTA=[[-3400,300],[-3300,1000],[-3150,1500],[-2900,2300],[-2800,3000],[-2450,3700],[-2050,4400],[-1650,4950],[-1250,5550],[-850,6150],[-650,6550],[-200,6820],[400,6930],[1000,6780],[1600,6680],[2200,6480],[2800,6080],[3300,5620],[3600,5150],[3720,4800],[3850,4300],[3700,3700],[3500,3200],[3300,2600],[3100,2000],[2950,1500],[2800,1000],[2750,300]];
+let grade='';for(let x=-3000;x<=4000;x+=1000)grade+=`<line class="gl" x1="${x}" y1="0" x2="${x}" y2="7700"/>`;for(let y=1000;y<=8000;y+=1000)grade+=`<line class="gl" x1="-3700" y1="${Y(y)}" x2="4200" y2="${Y(y)}"/>`;
+sv.innerHTML=`<defs>
+ <linearGradient id="nv" x1="0" y1="${Y(1200)}" x2="0" y2="${Y(300)}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#9fc9c1" stop-opacity=".18"/><stop offset=".45" stop-color="#9fc9c1" stop-opacity=".45"/><stop offset="1" stop-color="#cfe6e0" stop-opacity=".75"/></linearGradient>
+ <filter id="tb" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".0009 .0016" numOctaves="3" seed="4"/><feColorMatrix values="0 0 0 0 .75  0 0 0 0 .85  0 0 0 0 .82  0 0 0 .9 -.2"/></filter>
+ <clipPath id="ct"><polygon points="${COSTA.map(([x,y])=>x+','+Y(y)).join(' ')}"/></clipPath>
+</defs>
+${grade}
+<polygon class="terra" points="${COSTA.map(([x,y])=>x+','+Y(y)).join(' ')}"/>
+<ellipse class="lago" cx="1350" cy="${Y(4150)}" rx="950" ry="380" transform="rotate(-12 1350 ${Y(4150)})"/>
+<g clip-path="url(#ct)"><rect class="nevoa" x="-3700" y="${Y(1200)}" width="7900" height="${Y(300)-Y(1200)}"/><rect x="-3700" y="${Y(1200)}" width="7900" height="${Y(300)-Y(1200)}" filter="url(#tb)" opacity=".55"/></g>
+<line class="linha-f" x1="-3500" y1="${Y(1200)}" x2="3000" y2="${Y(1200)}"/>
+<text class="rotulo" x="-2400" y="${Y(560)}">O SUL · A NÉVOA</text>
+<text class="rotulo" x="980" y="${Y(4180)}" style="font-size:150px">LAGO ALAMO</text>
+<text class="rotulo" x="-200" y="${Y(5300)}" style="font-size:150px">MONTE CHILIAD</text>
+<g id="mks"></g>`;
+let filtros={cidade:true,territorio:true,foco:true,genesis:true},sel=-1;
+function marcar(){
+ $('mks').innerHTML=PTS.map(([c,n,x,y],i)=>filtros[c]?`<g class="mk${i===sel?' on':''}" data-i="${i}" tabindex="0" role="button" aria-label="${n}"><circle class="anel" cx="${x}" cy="${Y(y)}" r="200" stroke="${CAT[c][1]}"/><circle class="p" cx="${x}" cy="${Y(y)}" r="${c==='cidade'?120:95}" fill="${CAT[c][1]}" stroke="#091013" stroke-width="30"/><text x="${n==='Trem descarrilado'||n==='Vale do Chaparral'?x-190:x+190}" y="${Y(y)+60}" text-anchor="${n==='Trem descarrilado'||n==='Vale do Chaparral'?'end':'start'}">${n}</text></g>`:'').join('');
+}
+function ficha(i){
+ sel=i;marcar();
+ const f=$('ficha');
+ if(i<0){const tot=c=>PTS.filter(p=>p[0]===c).length;
+  f.style.removeProperty('--c');
+  f.innerHTML=`<small>O Norte de Rebel</small><h3>${PTS.length} pontos no mapa</h3><p>${tot('cidade')} cidades com Chanceler, ${tot('territorio')} territórios que produzem para quem os controla, ${tot('foco')} focos da Névoa no Norte e a Genesis vigiando a fronteira. Abaixo da linha vermelha, o Sul.</p><div class="lista">${PTS.map(([c,n],j)=>`<button type="button" data-i="${j}">${n}<span>${CAT[c][0]}</span></button>`).join('')}</div>`;return}
+ const [c,n,x,y,t]=PTS[i];
+ f.style.setProperty('--c',CAT[c][1]);
+ f.innerHTML=`<small>${CAT[c][0]}</small><h3>${n}</h3><p>${t}</p><div class="lista"><button type="button" data-i="-1">Ver todos os pontos<span>←</span></button></div><span class="coord">Coordenadas no jogo: ${x}, ${y}</span>`;
+}
+$('leg').innerHTML=Object.entries(CAT).map(([k,[n,c]])=>`<button type="button" aria-pressed="true" data-k="${k}" style="--c:${c}"><i></i>${n}</button>`).join('');
+$('leg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;filtros[k]=!filtros[k];b.setAttribute('aria-pressed',filtros[k]);if(sel>=0&&!filtros[PTS[sel][0]])sel=-1;marcar()});
+sv.addEventListener('click',e=>{const g=e.target.closest('.mk');if(g)ficha(+g.dataset.i)});
+sv.addEventListener('keydown',e=>{const g=e.target.closest('.mk');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();ficha(+g.dataset.i)}});
+$('ficha').addEventListener('click',e=>{const b=e.target.closest('button');if(b)ficha(+b.dataset.i)});
+ficha(-1);
+}
+
+/* galeria */
+{
+const GAL=[['montanha','A estrada para o Sul','O vermelho no horizonte é a Névoa refletindo o que queima lá embaixo.'],['cidade','Entreposto ao anoitecer','Luz de lampião, fios caídos e a caixa-d’água que todo mundo vigia.'],['eclipse','O eclipse','Desde o incidente, o céu nunca mais foi o mesmo.'],['floresta','Mata do Chiliad','Caça, couro e quem mais estiver se escondendo entre as árvores.'],['rochas','Brasas na encosta','O chão ainda guarda calor onde a Névoa passou.']];
+const g=$('gal');
+g.innerHTML=GAL.map(([v,t,d])=>`<figure><div style="background-image:url(f-${v==='rochas'?'rochas':v}.jpg)"><video class="vid lazy" muted loop playsinline preload="none" poster="f-${v}.jpg" data-src="v/${v}.mp4" aria-hidden="true"></video><figcaption><b>${t}</b><span>${d}</span></figcaption></div></figure>`).join('');
+const passo=d=>{const f=g.querySelector('figure');g.scrollBy({left:d*((f?.offsetWidth||400)+16),behavior:'smooth'})};
+$('galAnt').addEventListener('click',()=>passo(-1));$('galProx').addEventListener('click',()=>passo(1));
+g.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();passo(1)}if(e.key==='ArrowLeft'){e.preventDefault();passo(-1)}});
+}
+
+/* vídeos: carregam só quando aparecem; sem animação para quem pediu menos movimento */
+{
+const calmo=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const todos=[...document.querySelectorAll('video')];
+if(calmo){todos.forEach(v=>{v.removeAttribute('autoplay');v.pause()})}
+const obsVid=new IntersectionObserver(es=>es.forEach(en=>{const v=en.target;if(en.isIntersecting){if(v.dataset.src&&!v.src){v.src=v.dataset.src}if(!calmo)v.play().catch(()=>{})}else{v.pause()}}),{rootMargin:'200px'});
+todos.forEach(v=>obsVid.observe(v));
+}
+
+/* painel do usuário: login com Discord (OAuth2 implícito) e vínculo só para membros do servidor */
+const DISCORD={
+  clientId:'1576230599574683780',                                   // ID do aplicativo no Discord Developer Portal (público)
+  guildId:'1576230045700071546',                 // servidor Rebel Chronicles
+  convite:'https://discord.gg/8ru8XNbaAx',
+  // ID do cargo -> nome. Cargos que liberam a allowlist no jogo ficam com libera:true.
+  cargos:{},
+};
+const CHAVE='rc_conta';
+const lerConta=()=>{try{const c=JSON.parse(localStorage.getItem(CHAVE)||'null');if(c&&c.expira>Date.now())return c;localStorage.removeItem(CHAVE)}catch(e){}return null};
+const salvarConta=c=>{try{localStorage.setItem(CHAVE,JSON.stringify(c))}catch(e){}};
+const esc=t=>String(t??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const dcIcone='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.6 5.3A16.6 16.6 0 0 0 15.5 4l-.5 1a15 15 0 0 0-6 0L8.5 4a16.6 16.6 0 0 0-4.1 1.3C1.8 9.2 1.1 13 1.5 16.8A16.7 16.7 0 0 0 6.6 19.4l1.1-1.7a10.8 10.8 0 0 1-1.7-.8l.4-.3a11.9 11.9 0 0 0 11.2 0l.4.3a10.8 10.8 0 0 1-1.7.8l1.1 1.7a16.7 16.7 0 0 0 5.1-2.6c.5-4.4-.8-8.2-2.9-11.5z"/></svg>';
+const urlVolta=()=>location.origin+location.pathname;
+const podeLogar=()=>DISCORD.clientId&&/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent|anthropic/.test(location.hostname);
+function entrar(){
+  if(!podeLogar())return;
+  const st=Math.random().toString(36).slice(2)+Date.now().toString(36);
+  try{sessionStorage.setItem('rc_estado',st)}catch(e){}
+  const q=new URLSearchParams({client_id:DISCORD.clientId,response_type:'token',redirect_uri:urlVolta(),scope:'identify guilds.members.read',state:st,prompt:'consent'});
+  location.href='https://discord.com/oauth2/authorize?'+q;
+}
+async function api(caminho,token){
+  const r=await fetch('https://discord.com/api/v10'+caminho,{headers:{Authorization:'Bearer '+token}});
+  if(r.status===429){await new Promise(ok=>setTimeout(ok,1500));return api(caminho,token)}
+  return r;
+}
+async function vincular(token,validade){
+  desenharConta({carregando:true});
+  try{
+    const ru=await api('/users/@me',token);
+    if(!ru.ok)throw new Error('Não deu para ler sua conta do Discord. Tente de novo.');
+    const user=await ru.json();
+    const rm=await api(`/users/@me/guilds/${DISCORD.guildId}/member`,token);
+    if(rm.status===404||rm.status===403){desenharConta({fora:true,user});return}
+    if(!rm.ok)throw new Error('O Discord não respondeu agora. Tente de novo em alguns minutos.');
+    const member=await rm.json();
+    const conta={token,expira:Date.now()+Math.min(validade||604800,604800)*1000,user,member,em:Date.now()};
+    salvarConta(conta);desenharConta(conta);botaoTopo();
+  }catch(e){desenharConta({erro:e.message||'Falha no login.'})}
+}
+function lerRetorno(){
+  const h=location.hash.slice(1);
+  if(!/access_token=|error=/.test(h))return false;
+  const p=new URLSearchParams(h);
+  let st=null;try{st=sessionStorage.getItem('rc_estado');sessionStorage.removeItem('rc_estado')}catch(e){}
+  history.replaceState(null,'',location.pathname+location.search+'#painel');
+  if(p.get('error')){desenharConta({erro:p.get('error')==='access_denied'?'Você cancelou o login no Discord.':'O Discord recusou o login.'});return true}
+  if(!st||p.get('state')!==st){desenharConta({erro:'O login expirou ou veio de outra aba. Clique em entrar de novo.'});return true}
+  vincular(p.get('access_token'),+p.get('expires_in'));
+  return true;
+}
+function avatar(u){return u.avatar?`https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.png?size=128`:`https://cdn.discordapp.com/embed/avatars/${(BigInt(u.id)>>22n)%6n}.png`}
+function desenharConta(c){
+  const el=$('painelConta');
+  if(c&&c.carregando){el.innerHTML='<h2>Verificando…</h2><p>Conferindo se você está no Discord do Rebel Chronicles.</p>';return}
+  if(c&&c.fora){el.innerHTML=`<h2>Conta não vinculada</h2><div class="selo2" style="--c:var(--ember)"><div><b>Você não está no Discord do Rebel</b><p>${esc(c.user.global_name||c.user.username)}, só membros do nosso servidor podem vincular a conta. Entre pelo convite e depois clique em entrar de novo.</p></div></div><div class="acoes2"><a class="ch ver" href="${DISCORD.convite}"><span>Entrar no Discord</span></a><button class="ch" type="button" id="btnEntrar"><span>Tentar de novo</span></button></div>`;$('btnEntrar').onclick=entrar;return}
+  const conta=c&&c.user&&c.member?c:lerConta();
+  if(!conta){
+    const aviso=!DISCORD.clientId?'O login com Discord está sendo configurado pela direção. Volte em breve.':(!podeLogar()?'O login funciona no endereço oficial do site; esta é uma prévia.':'');
+    el.innerHTML=`<h2>Vincule sua conta</h2><p>Use o Discord para entrar. Você precisa estar no servidor do Rebel Chronicles.</p><div class="acoes2"><button class="ch dc" type="button" id="btnEntrar" ${podeLogar()?'':'disabled'}><span>${dcIcone}Entrar com Discord</span></button></div><div class="estado ${c&&c.erro?'erro':''}">${esc(c&&c.erro||aviso)}</div>`;
+    $('btnEntrar').onclick=entrar;return;
+  }
+  const u=conta.user,m=conta.member,cg=DISCORD.cargos;
+  const nomes=(m.roles||[]).map(id=>cg[id]).filter(Boolean);
+  const temMapa=Object.keys(cg).length>0;
+  const liberado=(m.roles||[]).some(id=>cg[id]&&cg[id].libera);
+  const desde=m.joined_at?new Date(m.joined_at).toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'}):'—';
+  const selo=!temMapa?`<div class="selo2" style="--c:var(--ac)"><div><b>Conta vinculada</b><p>Você está no Discord do Rebel. A situação da allowlist é conferida pelos seus cargos quando você entra no servidor.</p></div></div>`
+    :liberado?`<div class="selo2" style="--c:var(--ac)"><div><b>Allowlist aprovada</b><p>Seu cargo já libera a entrada no servidor. Nos vemos na triagem do Entreposto.</p></div></div>`
+    :`<div class="selo2" style="--c:#d4b866"><div><b>Allowlist pendente</b><p>Você está no Discord, mas ainda não tem o cargo que libera o servidor. Mande sua ficha no canal de allowlist.</p></div></div>`;
+  el.innerHTML=`<div class="perfil"><img src="${avatar(u)}" alt="" width="88" height="88"><div><b>${esc(m.nick||u.global_name||u.username)}</b><span>@${esc(u.username)}</span></div></div>
+   <div class="dados"><div><small>No Discord do Rebel desde</small><b>${esc(desde)}</b></div><div><small>ID do Discord</small><b>${esc(u.id)}</b></div><div><small>Cargos no servidor</small><b>${(m.roles||[]).length}</b></div><div><small>Vinculada até</small><b>${new Date(conta.expira).toLocaleDateString('pt-BR')}</b></div></div>
+   ${selo}${nomes.length?`<div class="cargos">${nomes.map(n=>`<span>${esc(n.nome)}</span>`).join('')}</div>`:''}
+   <div class="acoes2">${liberado?'':'<a class="ch pri" href="#allowlist"><span>Fazer allowlist</span></a>'}<button class="ch" type="button" id="btnCopiar"><span>Copiar meu ID</span></button><button class="ch ver" type="button" id="btnSair"><span>Desvincular</span></button></div><div class="estado" id="estadoConta"></div>`;
+  $('btnSair').onclick=()=>{try{localStorage.removeItem(CHAVE)}catch(e){}desenharConta(null);botaoTopo()};
+  $('btnCopiar').onclick=async()=>{try{await navigator.clipboard.writeText(u.id);$('estadoConta').textContent='ID copiado. Mande para a staff se pedirem.'}catch(e){$('estadoConta').textContent='Copie à mão: '+u.id}};
+}
+function botaoTopo(){
+  const c=lerConta(),b=$('btnConta');
+  if(c){b.innerHTML=`<img src="${avatar(c.user)}" alt="" width="30" height="30" style="border-radius:50%">`;b.setAttribute('aria-label','Seu painel: '+(c.user.global_name||c.user.username))}
+  else{b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>';b.setAttribute('aria-label','Entrar no painel')}
+}
+botaoTopo();
+if(!lerRetorno())desenharConta(null);
+
+rota();
+}
+</script>
+</body>
+</html>
