@@ -909,7 +909,8 @@ function formFicha(){
     <label class="cb"><input type="checkbox" id="f_leuRegras" name="leuRegras"> Li as regras de heavy RP e a lore do servidor.</label>
   </fieldset>
   <fieldset data-e="1" hidden>
-    <div class="duas">${campo('nome','Nome completo do personagem',inp('nome','text','required'))}${campo('apelido','Apelido (opcional)',inp('apelido','text',''))}</div>
+    <div class="duas">${campo('primeiroNome','Nome do personagem',inp('primeiroNome','text','required autocomplete="off"'))}${campo('sobrenome','Sobrenome do personagem',inp('sobrenome','text','required autocomplete="off"'))}</div>
+    ${campo('apelido','Apelido (opcional)',inp('apelido','text','autocomplete="off"'),'Use no jogo exatamente o mesmo nome e sobrenome daqui. Se forem diferentes, você entra no Discord como Indigente.')}
     <div class="duas">${campo('idade','Idade do personagem',inp('idade','number','min="18" max="90" required'),'Personagens são adultos. A cidade dele sai da Triagem, na última etapa.')}${campo('geracao','Quando nasceu',opc('geracao',['Antes do Silêncio: lembra do mundo antigo','Depois do Silêncio: nunca conheceu outro mundo']))}</div>
     ${campo('genesis','Relação com a Genesis',opc('genesis',['Colabora','Teme','Odeia','Indiferente','Desconfia, mas depende dela']))}
     ${campo('oficio','Ofício: o que sabe fazer e como se sustenta',inp('oficio','text','required'))}
@@ -1016,6 +1017,24 @@ async function desenharDecisoes(el){
     el.querySelectorAll('[data-apagar]').forEach(b=>b.onclick=async()=>{if(await apagar(b.dataset.apagar,b.dataset.nome,b.dataset.aprovado==='1',$('decEst'+b.dataset.i)))b.closest('.decl').style.opacity=.45});
   }catch(e){el.innerHTML=`<p class="estado erro">${esc(e.message)}</p>`}
 }
+async function desenharTickets(el){
+  el.innerHTML='<p>Carregando…</p>';
+  try{
+    const d=await chamar('/tickets',{token:sessao.token}),c=d.cfg||{};
+    const cats=d.tipos.map(t=>`<span style="--c:${d.categorias[t.id]?'#2ecc71':'var(--ember)'}">${esc(t.nome)}: ${d.categorias[t.id]?esc(d.categorias[t.id].nome):'<b>categoria não encontrada</b>'}</span>`).join('');
+    el.innerHTML=`<div class="tri-staff" style="--c:var(--ac)"><h4>Painel de tickets</h4>
+      <p class="nota">O bot publica no canal escolhido uma mensagem com o menu de atendimento. Cada ticket abre um canal privado dentro da categoria "Ticket's" do tipo escolhido, visível só para a pessoa e a staff. Ao fechar, a conversa vai em arquivo .txt para o canal de logs e o canal do ticket é apagado.</p>
+      <div class="pop">${cats}</div>
+      ${d.interacoes?'':'<p class="estado erro">Falta a Public Key do app: rode o Publicar-Worker e cole a Public Key quando ele pedir.</p>'}
+      <p class="nota">Para pegar o ID de um canal: no Discord, Configurações do usuário, Avançado, ative o Modo desenvolvedor. Depois clique com o botão direito no canal e em "Copiar ID do canal".</p>
+      <div class="duas"><label class="cp" for="tkPainel"><span>Canal do painel (onde os jogadores abrem ticket)</span><input id="tkPainel" inputmode="numeric" value="${esc(c.painel||'')}"></label><label class="cp" for="tkLog"><span>Canal de logs (só a staff vê)</span><input id="tkLog" inputmode="numeric" value="${esc(c.log||'')}"></label></div>
+      <div class="acoes2"><button class="ch pri" type="button" id="tkPub"><span>${c.mensagem?'Publicar o painel de novo':'Publicar o painel'}</span></button></div>
+      <div class="estado" id="tkEst">${c.mensagem?`Último painel publicado por ${esc(c.por||'?')} em ${data(c.em)}.`:''}</div></div>`;
+    $('tkPub').onclick=async()=>{const est=$('tkEst');est.className='estado';est.textContent='Publicando…';
+      try{await chamar('/tickets/painel',{metodo:'POST',corpo:{canal:$('tkPainel').value.trim(),log:$('tkLog').value.trim()},token:sessao.token});est.textContent='Painel publicado no Discord.'}
+      catch(e){est.className='estado erro';est.textContent=e.message}};
+  }catch(e){el.innerHTML=`<p class="estado erro">${esc(e.message)}</p>`}
+}
 function desenharConta(c){
   const el=$('painelConta');
   document.querySelector('.pn').classList.remove('logado');
@@ -1038,7 +1057,7 @@ function desenharConta(c){
   }[f.estado]||'';
   const podeFicha=f.estado==='sem_ficha'||(f.estado==='reprovado'&&f.pode);
   el.innerHTML=`<div class="perfil"><img src="${avatar(u)}" alt="" width="88" height="88"><div><b>${esc(m.nick||u.global_name||u.username)}</b><span>@${esc(u.username)}${s.staff?' · staff':''}</span></div></div>
-   ${s.staff?`<div class="abasP" role="tablist"><button type="button" role="tab" data-a="minha" aria-selected="${abaPainel==='minha'}">Minha conta</button><button type="button" role="tab" data-a="staff" aria-selected="${abaPainel==='staff'}">Fichas pendentes</button><button type="button" role="tab" data-a="decisoes" aria-selected="${abaPainel==='decisoes'}">Decisões</button></div>`:''}
+   ${s.staff?`<div class="abasP" role="tablist"><button type="button" role="tab" data-a="minha" aria-selected="${abaPainel==='minha'}">Minha conta</button><button type="button" role="tab" data-a="staff" aria-selected="${abaPainel==='staff'}">Fichas pendentes</button><button type="button" role="tab" data-a="decisoes" aria-selected="${abaPainel==='decisoes'}">Decisões</button><button type="button" role="tab" data-a="tickets" aria-selected="${abaPainel==='tickets'}">Tickets</button></div>`:''}
    <div id="painelMinha" ${abaPainel!=='minha'&&s.staff?'hidden':''}>
     <div class="dados"><div><small>No Discord do Rebel desde</small><b>${data(m.joined_at&&Date.parse(m.joined_at))}</b></div><div><small>ID do Discord</small><b>${esc(u.id)}</b></div></div>
     ${selo}${s.cargos&&s.cargos.length?`<div class="cargos">${s.cargos.map(n=>`<span>${esc(n)}</span>`).join('')}</div>`:''}
@@ -1052,6 +1071,7 @@ function desenharConta(c){
   el.querySelector('.abasP')?.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;abaPainel=b.dataset.a;desenharConta()});
   if(s.staff&&abaPainel==='staff')desenharStaff($('painelStaff'));
   if(s.staff&&abaPainel==='decisoes')desenharDecisoes($('painelStaff'));
+  if(s.staff&&abaPainel==='tickets')desenharTickets($('painelStaff'));
   document.querySelectorAll('.so-staff').forEach(x=>x.hidden=!s.staff);
 }
 function botaoTopo(){
