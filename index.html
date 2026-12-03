@@ -521,6 +521,17 @@ fieldset{border:0;margin:0;padding:0}
 .fichaS summary small{color:var(--dim)}
 .fichaS h4{margin:14px 0 4px;font-family:Cinzel,serif;color:#fff}
 .pre{white-space:pre-wrap;margin:0}
+.sit{background:var(--card);clip-path:var(--clip);padding:16px 18px;margin-bottom:14px}
+.sit h4,.lq h4{margin:0 0 6px;font-family:Cinzel,serif;color:#fff;font-size:18px}
+.sit>p{color:var(--mut);margin:0 0 12px}
+.sit .cp{margin:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.cp small.falta{color:#d4b866}
+.lq{margin-bottom:18px}
+.op{display:flex;gap:10px;align-items:flex-start;background:var(--card);padding:12px 14px;margin-top:6px;cursor:pointer;clip-path:var(--clip)}
+.op input{margin-top:4px;width:18px;height:18px;accent-color:var(--ac);flex:none}
+.op:has(input:checked){outline:1px solid var(--ac)}
+.crit{font-size:14px;color:var(--dim);margin:10px 0 0}
 @media(max-width:560px){.duas{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:900px){.pn{grid-template-columns:minmax(0,1fr)}}
 .pn.logado{grid-template-columns:minmax(0,1fr);max-width:980px}
@@ -565,6 +576,7 @@ footer .base{border-top:1px solid var(--line);margin-top:40px;padding-top:20px;d
   </div>
 </footer>
 
+<script src="perguntas-allowlist.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -856,9 +868,19 @@ const opc=(nome,lista,req=true)=>`<select id="f_${nome}" name="${nome}" ${req?'r
 const campo=(nome,rot,html,dica='')=>`<label class="cp" for="f_${nome}"><span>${rot}</span>${html}${dica?`<small>${dica}</small>`:''}</label>`;
 const txt=(nome,max,linhas=3,ph='')=>`<textarea id="f_${nome}" name="${nome}" maxlength="${max}" rows="${linhas}" placeholder="${esc(ph)}"></textarea>`;
 const inp=(nome,tipo='text',extra='')=>`<input id="f_${nome}" name="${nome}" type="${tipo}" ${extra}>`;
+const PQ=window.RC_ALLOWLIST||{situacoesPorFicha:3,respostaMin:120,respostaMax:900,situacoes:[],lore:[]};
+const SORTEIO='rc_ficha_sorteio';
+function sorteio(){ // as mesmas situações voltam se a pessoa recarregar a página
+  let ids=null;try{ids=JSON.parse(localStorage.getItem(SORTEIO)||'null')}catch(e){}
+  if(!Array.isArray(ids)||ids.length!==PQ.situacoesPorFicha||!ids.every(id=>PQ.situacoes.some(q=>q.id===id))){
+    ids=PQ.situacoes.map(q=>q.id).sort(()=>Math.random()-.5).slice(0,PQ.situacoesPorFicha);
+    try{localStorage.setItem(SORTEIO,JSON.stringify(ids))}catch(e){}
+  }
+  return ids.map(id=>PQ.situacoes.find(q=>q.id===id));
+}
 function formFicha(){
   return `<form id="formFicha" novalidate>
-  <div class="etapas" id="etapas"><button type="button" data-e="0" aria-current="step">1. Fora do jogo</button><button type="button" data-e="1">2. Personagem</button><button type="button" data-e="2">3. História</button><button type="button" data-e="3">4. Cenas</button></div>
+  <div class="etapas" id="etapas"><button type="button" data-e="0" aria-current="step">1. Fora do jogo</button><button type="button" data-e="1">2. Personagem</button><button type="button" data-e="2">3. História</button><button type="button" data-e="3">4. Situações</button><button type="button" data-e="4">5. Lore</button></div>
   <fieldset data-e="0">
     ${campo('idadeJogador','Sua idade (jogador)',inp('idadeJogador','number','min="18" max="99" inputmode="numeric" required'),'É preciso ter 18 anos ou mais.')}
     ${campo('tempoRp','Há quanto tempo joga RP',opc('tempoRp',['Nunca joguei','Menos de 6 meses','6 meses a 2 anos','Mais de 2 anos']))}
@@ -883,10 +905,12 @@ function formFicha(){
     ${campo('aceitaCk','Aceita morte do personagem em cena justificada?',`<select id="f_aceitaCk" name="aceitaCk"><option value="não">Não</option><option value="sim">Sim</option></select>`,'Veja a regra de morte do personagem.')}
   </fieldset>
   <fieldset data-e="3" hidden>
-    <p class="nota">Responda em personagem, depois explique em uma linha o porquê fora dele.</p>
-    ${campo('cena1','1. Três homens armados param seu carro na estrada e pedem a carga.',txt('cena1',900,4))}
-    ${campo('cena2','2. Você encontra um cantil cheio num corpo. O dono era do Diretório.',txt('cena2',900,4))}
-    ${campo('cena3','3. Na borda da Névoa, um vulto deformado atravessa a estrada e some. Ninguém mais viu.',txt('cena3',900,4))}
+    <p class="nota">Três situações sorteadas para você. Responda como o personagem agiria, passo a passo, e feche com uma linha fora do personagem explicando o porquê. Mínimo de ${PQ.respostaMin} caracteres em cada.</p>
+    ${sorteio().map((q,i)=>`<div class="sit"><h4>${i+1}. ${esc(q.titulo)}</h4><p>${esc(q.texto)}</p><label class="cp" for="f_sit_${q.id}"><span class="sr">Sua resposta</span><textarea id="f_sit_${q.id}" name="sit_${q.id}" data-sit="${q.id}" maxlength="${PQ.respostaMax}" rows="6"></textarea><small><span data-conta="${q.id}">0</span> de ${PQ.respostaMax} caracteres</small></label></div>`).join('')}
+  </fieldset>
+  <fieldset data-e="4" hidden>
+    <p class="nota">Duas perguntas para ver se você leu a lore. Escolha uma resposta em cada.</p>
+    ${PQ.lore.map((q,i)=>`<div class="lq" role="radiogroup" aria-labelledby="lq_${q.id}"><h4 id="lq_${q.id}">${i+1}. ${esc(q.texto)}</h4>${q.opcoes.map((o,j)=>[o,j]).sort(()=>Math.random()-.5).map(([o,j])=>`<label class="op"><input type="radio" name="lore_${q.id}" value="${j}" data-lore="${q.id}"> <span>${esc(o)}</span></label>`).join('')}</div>`).join('')}
   </fieldset>
   <div class="navf"><button class="ch" type="button" id="fVoltar"><span>Voltar</span></button><span class="rasc" id="rasc">Rascunho salvo neste navegador.</span><button class="ch pri" type="button" id="fAvancar"><span>Continuar</span></button></div>
   <div class="estado" id="fEstado" aria-live="polite"></div>
@@ -894,21 +918,25 @@ function formFicha(){
 }
 function lerForm(){
   const f=$('formFicha'),o={};
-  for(const el of f.elements){if(!el.name)continue;if(el.type==='checkbox'){if(el.name==='competencias'){(o.competencias??=[]);if(el.checked)o.competencias.push(el.value)}else o[el.name]=el.checked}else o[el.name]=el.value}
+  o.situacoes=[];o.lore=[];
+  for(const el of f.elements){if(!el.name)continue;
+    if(el.dataset.sit){o.situacoes.push({id:el.dataset.sit,resposta:el.value});o[el.name]=el.value;continue}
+    if(el.dataset.lore){if(el.checked){o.lore.push({id:el.dataset.lore,opcao:+el.value});o[el.name]=el.value}continue}
+    if(el.type==='checkbox'){if(el.name==='competencias'){(o.competencias??=[]);if(el.checked)o.competencias.push(el.value)}else o[el.name]=el.checked}else o[el.name]=el.value}
   return o;
 }
 function montarForm(){
   const f=$('formFicha');let etapa=0;
-  try{const r=JSON.parse(localStorage.getItem(RASCUNHO)||'null');if(r)for(const el of f.elements){if(!el.name||r[el.name]==null)continue;if(el.type==='checkbox')el.checked=el.name==='competencias'?r.competencias?.includes(el.value):!!r[el.name];else el.value=r[el.name]}}catch(e){}
-  const conta=()=>{$('contaPal').textContent=(f.historia.value.trim().split(/\s+/).filter(Boolean).length);const n=[...f.querySelectorAll('[name=competencias]:checked')].length;$('compN').textContent=n===3?'3 escolhidas.':`Escolha exatamente 3 (marcadas: ${n}).`;f.querySelectorAll('[name=competencias]').forEach(c=>{c.disabled=!c.checked&&n>=3})};
-  const ir=n=>{etapa=n;f.querySelectorAll('fieldset').forEach(fs=>fs.hidden=+fs.dataset.e!==n);$('etapas').querySelectorAll('button').forEach(b=>b.toggleAttribute('aria-current',+b.dataset.e===n));$('fVoltar').style.visibility=n?'visible':'hidden';$('fAvancar').querySelector('span').textContent=n===3?'Enviar ficha':'Continuar';$('fEstado').textContent='';f.scrollIntoView({block:'start'})};
+  try{const r=JSON.parse(localStorage.getItem(RASCUNHO)||'null');if(r)for(const el of f.elements){if(!el.name||r[el.name]==null)continue;if(el.type==='radio')el.checked=String(r[el.name])===el.value;else if(el.type==='checkbox')el.checked=el.name==='competencias'?r.competencias?.includes(el.value):!!r[el.name];else el.value=r[el.name]}}catch(e){}
+  const conta=()=>{$('contaPal').textContent=(f.historia.value.trim().split(/\s+/).filter(Boolean).length);const n=[...f.querySelectorAll('[name=competencias]:checked')].length;$('compN').textContent=n===3?'3 escolhidas.':`Escolha exatamente 3 (marcadas: ${n}).`;f.querySelectorAll('[name=competencias]').forEach(c=>{c.disabled=!c.checked&&n>=3});f.querySelectorAll('[data-sit]').forEach(t=>{const c=f.querySelector(`[data-conta="${t.dataset.sit}"]`);if(c){c.textContent=t.value.length;c.parentElement.classList.toggle('falta',t.value.length<PQ.respostaMin)}})};
+  const ir=n=>{etapa=n;f.querySelectorAll('fieldset').forEach(fs=>fs.hidden=+fs.dataset.e!==n);$('etapas').querySelectorAll('button').forEach(b=>b.toggleAttribute('aria-current',+b.dataset.e===n));$('fVoltar').style.visibility=n?'visible':'hidden';$('fAvancar').querySelector('span').textContent=n===4?'Enviar ficha':'Continuar';$('fEstado').textContent='';f.scrollIntoView({block:'start'})};
   f.addEventListener('input',()=>{conta();try{localStorage.setItem(RASCUNHO,JSON.stringify(lerForm()))}catch(e){}});
   $('etapas').addEventListener('click',e=>{const b=e.target.closest('button');if(b)ir(+b.dataset.e)});
   $('fVoltar').onclick=()=>ir(Math.max(0,etapa-1));
   $('fAvancar').onclick=async()=>{
-    if(etapa<3)return ir(etapa+1);
+    if(etapa<4)return ir(etapa+1);
     const est=$('fEstado');est.className='estado';est.textContent='Enviando…';$('fAvancar').disabled=true;
-    try{const d=await chamar('/ficha',{metodo:'POST',corpo:lerForm(),token:sessao.token});try{localStorage.removeItem(RASCUNHO)}catch(e){}sessao.ficha=d.ficha;salvarConta(sessao);desenharConta()}
+    try{const d=await chamar('/ficha',{metodo:'POST',corpo:lerForm(),token:sessao.token});try{localStorage.removeItem(RASCUNHO);localStorage.removeItem(SORTEIO)}catch(e){}sessao.ficha=d.ficha;salvarConta(sessao);desenharConta()}
     catch(e){est.className='estado erro';est.textContent=e.message;$('fAvancar').disabled=false}
   };
   conta();ir(0);
@@ -920,9 +948,11 @@ async function desenharStaff(el){
   try{
     const {fichas}=await chamar('/fichas',{token:sessao.token});
     if(!fichas.length){el.innerHTML='<p>Nenhuma ficha esperando avaliação.</p>';return}
-    el.innerHTML=fichas.map((f,i)=>{const d=f.dados;return `<details class="fichaS"><summary><img src="${avatar(f.user)}" alt="" width="32" height="32"><span><b>${esc(d.nome)}</b> · ${esc(f.user.global_name||f.user.username)} · ${esc(d.cidade)}</span><small>${data(f.criadoEm)}</small></summary>
+    el.innerHTML=fichas.map((f,i)=>{const d=f.dados;return `<details class="fichaS"><summary><img src="${avatar(f.user)}" alt="" width="32" height="32"><span><b>${esc(d.nome)}</b> · ${esc(f.user.global_name||f.user.username)} · ${esc(d.cidade)} · lore ${d.loreAcertos??0}/${(d.lore||[]).length}</span><small>${data(f.criadoEm)}</small></summary>
       <div class="c"><div class="dados">${[['Jogador',`${d.idadeJogador} anos · ${d.tempoRp}`],['Personagem',`${d.idade} anos · ${d.afiliacao}`],['Genesis',d.genesis],['Ofício',d.oficio],['Competências',d.competencias.join(', ')],['Aceita CK',d.aceitaCk]].map(([k,v])=>`<div><small>${k}</small><b>${esc(v)}</b></div>`).join('')}</div>
-      ${[['Aparência',d.aparencia],['História',d.historia],['Motivação',d.motivacao],['Medo / defeito',d.medo+' / '+d.defeito],['Vínculos',d.vinculos],['Segredo',d.segredo],['Limites',d.limites],['Cena 1',d.cena1],['Cena 2',d.cena2],['Cena 3',d.cena3]].map(([k,v])=>`<h4>${k}</h4><p class="pre">${esc(v||'—')}</p>`).join('')}
+      ${[['Aparência',d.aparencia],['História',d.historia],['Motivação',d.motivacao],['Medo / defeito',d.medo+' / '+d.defeito],['Vínculos',d.vinculos],['Segredo',d.segredo],['Limites',d.limites],].map(([k,v])=>`<h4>${k}</h4><p class="pre">${esc(v||'—')}</p>`).join('')}
+      ${(d.situacoes||[]).map((x,j)=>`<div class="sit"><h4>Situação ${j+1}: ${esc(x.titulo)}</h4><p class="nota">${esc(x.texto)}</p><p class="pre">${esc(x.resposta)}</p><p class="crit"><b>O que avaliar:</b> ${esc(x.criterio)}</p></div>`).join('')}
+      <h4>Lore: ${d.loreAcertos??0} de ${(d.lore||[]).length} certas</h4>${(d.lore||[]).map(x=>`<p class="pre"><b style="color:${x.certa?'#2ecc71':'var(--ember)'}">${x.certa?'Certa':'Errada'}</b> · ${esc(x.texto)}<br>${esc(x.escolhida)}</p>`).join('')}
       <label class="cp" for="mot${i}"><span>Recado ou motivo (obrigatório para reprovar)</span><textarea id="mot${i}" rows="3" maxlength="800"></textarea></label>
       <div class="acoes2"><button class="ch pri" type="button" data-dec="1" data-id="${esc(f.user.id)}" data-i="${i}"><span>Aprovar e dar o cargo</span></button><button class="ch ver" type="button" data-dec="0" data-id="${esc(f.user.id)}" data-i="${i}"><span>Reprovar</span></button></div><div class="estado" id="est${i}"></div></div></details>`}).join('');
     el.onclick=async e=>{const b=e.target.closest('button[data-dec]');if(!b)return;const i=b.dataset.i,est=$('est'+i);est.className='estado';est.textContent='Salvando…';
