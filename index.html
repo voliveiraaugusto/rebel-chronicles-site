@@ -813,7 +813,8 @@ const DISCORD={
   clientId:'1576230599574683780',
   guildId:'1576230045700071546',
   convite:'https://discord.gg/8ru8XNbaAx',
-  site:'https://voliveiraaugusto.github.io/rebel-chronicles-site/',
+  // Endereços onde o login funciona (todos em OAuth2 > Redirects). O primeiro é o oficial.
+  sites:['https://rebelchronicles.com/','https://www.rebelchronicles.com/','https://voliveiraaugusto.github.io/rebel-chronicles-site/'],
   worker:'https://rebel-allowlist.rebelchroniclesrp.workers.dev',                                      // endereço do Worker da allowlist (Publicar-Worker.cmd)
   cargoAprovado:'Sobrevivente',
 };
@@ -823,7 +824,8 @@ const salvarConta=c=>{try{localStorage.setItem(CHAVE,JSON.stringify(c))}catch(e)
 const esquecer=()=>{try{localStorage.removeItem(CHAVE)}catch(e){}};
 const esc=t=>String(t??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const dcIcone='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.6 5.3A16.6 16.6 0 0 0 15.5 4l-.5 1a15 15 0 0 0-6 0L8.5 4a16.6 16.6 0 0 0-4.1 1.3C1.8 9.2 1.1 13 1.5 16.8A16.7 16.7 0 0 0 6.6 19.4l1.1-1.7a10.8 10.8 0 0 1-1.7-.8l.4-.3a11.9 11.9 0 0 0 11.2 0l.4.3a10.8 10.8 0 0 1-1.7.8l1.1 1.7a16.7 16.7 0 0 0 5.1-2.6c.5-4.4-.8-8.2-2.9-11.5z"/></svg>';
-const noSiteOficial=()=>location.origin+location.pathname===DISCORD.site;
+DISCORD.site=DISCORD.sites.includes(location.origin+location.pathname)?location.origin+location.pathname:DISCORD.sites[0];
+const noSiteOficial=()=>DISCORD.sites.includes(location.origin+location.pathname);
 const data=ms=>ms?new Date(ms).toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'}):'—';
 const avatar=u=>u.avatar?`https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.png?size=128`:`https://cdn.discordapp.com/embed/avatars/${(BigInt(u.id)>>22n)%6n}.png`;
 let sessao=null,abaPainel='minha';
@@ -868,7 +870,7 @@ async function lerRetorno(){
     desenharConta({erro:q.get('error')==='access_denied'?'Você cancelou o login no Discord.':'O Discord recusou o login.'});return true}
   if(st&&q.get('state')!==st){desenharConta({erro:'O login expirou ou veio de outra aba. Clique em entrar de novo.'});return true}
   desenharConta({carregando:true});
-  try{const d=await chamar('/auth',{metodo:'POST',corpo:{code:q.get('code')}});aplicar(d,d.token,d.expires_in)}
+  try{const d=await chamar('/auth',{metodo:'POST',corpo:{code:q.get('code'),redirect_uri:DISCORD.site}});aplicar(d,d.token,d.expires_in)}
   catch(e){if(e.dados&&e.dados.fora)desenharConta({fora:true,user:e.dados.user});else desenharConta({erro:e.message})}
   return true;
 }
