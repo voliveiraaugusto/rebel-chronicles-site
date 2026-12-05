@@ -913,6 +913,7 @@ function formFicha(){
     ${campo('idadeJogador','Sua idade (jogador)',inp('idadeJogador','number','min="18" max="99" inputmode="numeric" required'),'É preciso ter 18 anos ou mais.')}
     ${campo('tempoRp','Há quanto tempo joga RP',opc('tempoRp',['Nunca joguei','Menos de 6 meses','6 meses a 2 anos','Mais de 2 anos']))}
     ${campo('disponibilidade','Quando costuma jogar',inp('disponibilidade','text','placeholder="Ex.: noites de semana e sábado à tarde"'))}
+    ${campo('indicadoPor','Quem te indicou? (opcional)',inp('indicadoPor','text','autocomplete="off" maxlength="80" placeholder="@discord ou documento D-000123 de quem te trouxe"'),'Conta para o sorteio mensal Fiadores do Norte.')}
     <label class="cb"><input type="checkbox" id="f_leuRegras" name="leuRegras"> Li as regras de heavy RP e a lore do servidor.</label>
   </fieldset>
   <fieldset data-e="1" hidden>
